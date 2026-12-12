@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Alef Islands · Word Valley</title>
+    <link rel="stylesheet" href="style.css?v=7" />
+    <script defer src="/_vercel/insights/script.js"></script>
+    <script defer src="/_vercel/speed-insights/script.js"></script>
+  </head>
+  <body>
+    <canvas
+      id="view"
+      aria-label="First-person valley. Click once to play, then move the mouse to look. Left-click to place a block and right-click to mine."
+    ></canvas>
+    <div id="target">
+      <button id="journal" title="Word book (Q)" aria-label="Open word book">
+        <span id="bookArt"></span>
+        <span><small id="quest"></small><span id="heading"></span></span>
+      </button>
+      <button
+        id="listen"
+        title="Hear the word"
+        aria-label="Hear the word"
+      ></button>
+    </div>
+    <nav>
+      <button id="fly" title="Toggle flight (R)" hidden>Fly</button
+      ><button
+        id="look"
+        title="Lock mouse to the game (F)"
+        aria-label="Lock mouse to the game"
+      ></button>
+      <button id="home" title="Return home" aria-label="Return home"></button>
+      <button
+        id="help"
+        title="Tutorial, controls and sound"
+        aria-label="Tutorial, controls and sound"
+      ></button>
+    </nav>
+    <aside id="tour" hidden aria-label="English tutorial">
+      <div class="title">
+        <small id="step"></small><button id="skip">Skip tutorial</button>
+      </div>
+      <div aria-live="polite">
+        <h2 id="task"></h2>
+        <p id="tip"></p>
+      </div>
+      <div id="progress" aria-hidden="true"></div>
+    </aside>
+    <section id="lesson" hidden>
+      <small id="stage"></small>
+      <div id="practice" lang="fa" dir="rtl"></div>
+      <p id="spellTip" hidden>
+        Use the speaker to hear the word. Pick the letters from right to left.
+      </p>
+      <div id="guide"></div>
+      <div id="stones"></div>
+      <button id="next" hidden>Explore</button>
+      <div id="answer" role="status"></div>
+    </section>
+    <button id="capture" hidden>Click to play</button>
+    <div id="aim"></div>
+    <div id="pad">
+      <button data-key="KeyW" aria-label="Forward">▲</button><br />
+      <button data-key="KeyA" aria-label="Left">◀</button
+      ><button data-key="KeyS" aria-label="Back">▼</button
+      ><button data-key="KeyD" aria-label="Right">▶</button>
+    </div>
+    <div id="actions">
+      <button id="jump" data-key="Space">Jump</button
+      ><button id="lower" data-key="ShiftLeft" hidden>Down</button
+      ><button id="place">Place</button><button id="remove">Mine</button>
+    </div>
+    <footer>
+      <div id="feedback" role="status"></div>
+      <div id="held"></div>
+      <div id="bar">
+        <div id="inventory"></div>
+        <button id="craft" title="Craft (E)" aria-label="Crafting"></button>
+      </div>
+      <div id="keys">
+        <span><kbd>WASD</kbd> Move</span
+        ><span id="lookHint"><kbd>F</kbd> Play</span
+        ><span>Left · Place</span><span>Right · Mine</span
+        ><span><kbd>E</kbd> Craft</span>
+      </div>
+    </footer>
+    <dialog id="menu">
+      <div class="title">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="words" hidden>
+        <p>Choose a word to face its sign. Walk up to it to play.</p>
+        <div id="destinations"></div>
+      </div>
+      <div id="workshop" hidden>
+        <div class="modes">
+          <button id="gather">Gather</button
+          ><button id="free">Free Build</button>
+        </div>
+        <p id="description"></p>
+        <div id="recipes"></div>
+      </div>
+      <div id="settings" hidden>
+        <button id="restart">Replay English tutorial</button>
+        <p>
+          Walk to a golden sign to learn its Persian word. Open the book to
+          point your view toward another word.
+        </p>
+        <dl>
+          <dt>Walk / sprint</dt>
+          <dd>WASD / Shift</dd>
+          <dt>Jump</dt>
+          <dd>Space</dd>
+          <dt>Look around</dt>
+          <dd>Click to play, then move the mouse</dd>
+          <dt>Place / mine</dt>
+          <dd>Left / right click</dd>
+          <dt>Change block</dt>
+          <dd>1–9 or scroll</dd>
+          <dt>Pick block</dt>
+          <dd>Middle click</dd>
+          <dt>Flight in Free Build</dt>
+          <dd>R · Space / Shift</dd>
+          <dt>Craft / word book</dt>
+          <dd>E / Q</dd>
+          <dt>Play or resume</dt>
+          <dd>F</dd>
+          <dt>Use the cursor</dt>
+          <dd>Esc</dd>
+        </dl>
+        <p id="touchHelp">
+          Drag to look around. Use the arrows to walk. Aim the crosshair and tap
+          Mine or Place.
+        </p>
+        <button id="sound">Sound on</button>
+      </div>
+    </dialog>
+    <script src="vendor/three.min.js"></script>
+    <script src="art.js?v=5"></script>
+    <script src="game.js?v=8"></script>
+    <script src="land.js?v=5"></script>
+    <script src="tutorial.js?v=7"></script>
+    <script src="world.js?v=7"></script>
+  </body>
+</html>
