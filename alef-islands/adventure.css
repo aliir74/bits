@@ -1,0 +1,1800 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("vendor/fonts/vazirmatn-arabic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url("vendor/fonts/nunito-latin.woff2") format("woff2");
+  font-weight: 500 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url("vendor/fonts/nunito-latin-ext.woff2") format("woff2");
+  font-weight: 500 1000;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+0304, U+0308;
+}
+@font-face {
+  font-family: Pixelify;
+  src: url("vendor/fonts/pixelifysans-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+button {
+  font-weight: 850;
+}
+button:focus-visible {
+  outline: 3px solid #39cbb9;
+  outline-offset: 2px;
+  z-index: 2;
+}
+#view {
+  background: #92c6ed;
+}
+#target {
+  background: #272021f0;
+  padding: 6px 8px;
+  gap: 8px;
+}
+#target #journal {
+  gap: 13px;
+}
+#bookArt canvas {
+  width: 37px;
+  height: auto;
+  margin: auto;
+}
+#tally {
+  font:
+    900 11px Nunito,
+    sans-serif;
+  letter-spacing: 0.25px;
+  text-align: center;
+  margin-top: 3px;
+}
+#quest {
+  font: 700 14px/1.1 var(--display);
+  letter-spacing: 0.6px;
+}
+#heading {
+  margin: 3px 0;
+  gap: 9px;
+}
+#heading bdi {
+  font-size: 24px;
+  font-weight: 850;
+  line-height: 1.3;
+}
+#heading .reading {
+  font-size: 16px;
+  opacity: 1;
+}
+#route,
+#miniProgress {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+#miniProgress {
+  flex: 1;
+  gap: 3px;
+}
+#miniProgress span {
+  height: 6px;
+  min-width: 8px;
+  flex: 1;
+  background: #67534a;
+  box-shadow: 0 1px #160f0a;
+}
+#miniProgress .now {
+  background: var(--gold);
+}
+#miniProgress .done {
+  background: #6addba;
+}
+#regionProgress {
+  font: 900 10px/1 Nunito;
+  color: var(--muted);
+}
+#target #listen {
+  padding: 8px;
+  background: #745039;
+  box-shadow:
+    inset 0 2px #ffffff3b,
+    inset 0 -3px #130c0b66;
+  border: 2px solid #231a14;
+}
+#target #listen:hover {
+  background: #986742;
+}
+#tour {
+  top: calc(var(--edge) + 110px);
+  width: min(282px, 38vw);
+}
+#task {
+  font-weight: 1000;
+}
+#tip {
+  font-weight: 650;
+}
+#step,
+.panelLabel,
+#planTitle {
+  font: 700 14px/1.15 var(--display);
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+}
+#capture {
+  font: 700 20px/1.3 var(--display);
+}
+#inventory button,
+#pad button,
+#actions button {
+  touch-action: none;
+}
+#keys {
+  gap: 14px;
+}
+#keys span {
+  white-space: nowrap;
+}
+.picture,
+.stars canvas,
+.soundBtn canvas,
+.listenBig canvas,
+#repeat canvas,
+.progressPanel canvas,
+.blockPick canvas {
+  image-rendering: pixelated;
+  pointer-events: none;
+  touch-action: auto;
+}
+.picture {
+  width: 60px;
+  height: auto;
+  flex: none;
+  filter: drop-shadow(0 3px 0 #42212122);
+}
+.stars {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+}
+.stars canvas {
+  width: 18px;
+  height: auto;
+  filter: drop-shadow(0 1px 0 #87490c);
+}
+.stars .dimmed {
+  filter: grayscale(1);
+  opacity: 0.32;
+}
+.soundBtn,
+#repeat,
+.listenBig {
+  display: grid;
+  place-items: center;
+  background: #1c8578;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+.soundBtn canvas,
+#repeat canvas {
+  width: 22px;
+  height: auto;
+}
+.soundBtn:hover,
+#repeat:hover,
+.listenBig:hover {
+  background: #21a092;
+}
+.primary,
+.secondary,
+.buildAction {
+  min-height: 42px;
+  padding: 9px 15px;
+  line-height: 1.23;
+  border-radius: 5px;
+}
+.primary {
+  background: #ffcd5f;
+  color: #42250d;
+  box-shadow:
+    inset 0 3px #ffeaa0,
+    inset 0 -4px #ce8537,
+    0 2px #0003;
+}
+.primary:hover {
+  background: #ffdf83;
+}
+.secondary,
+.buildAction {
+  background: #1e8376;
+  color: #fff8da;
+}
+.secondary:hover,
+.buildAction:hover {
+  background: #219b8a;
+}
+dialog {
+  box-shadow:
+    inset 0 0 0 2px #bf965b,
+    0 6px 0 #26121065,
+    0 18px 45px #25161140;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #513526, #2b211e);
+  padding: 20px;
+}
+dialog::backdrop {
+  background: #20191970;
+  backdrop-filter: blur(3px);
+}
+dialog button {
+  touch-action: pan-y;
+}
+dialog .title {
+  padding-bottom: 4px;
+}
+dialog .title h2 {
+  text-align: left;
+  font: 700 27px/1.07 var(--display);
+  letter-spacing: 0.15px;
+}
+#close,
+#leave,
+#leaveBuild {
+  width: 34px;
+  height: 34px;
+  line-height: 24px;
+  padding: 0 0 4px;
+  font: 900 24px/1 Nunito;
+  flex: none;
+}
+#menu[data-view="words"] {
+  width: min(710px, 95vw);
+}
+#menu[data-view="workshop"] {
+  width: min(515px, 94vw);
+}
+.switches {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0;
+}
+.switches button {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.2;
+  background: #322421;
+  color: #f2d8b3;
+  min-height: 40px;
+  padding: 7px;
+}
+.switches button[aria-pressed="true"] {
+  background: var(--cream);
+  color: #432918;
+  box-shadow: inset 0 -4px #ddb889;
+}
+.switches button:hover {
+  color: var(--gold);
+}
+.switches button[aria-pressed="true"]:hover {
+  color: #432918;
+}
+#bookPage {
+  min-height: 240px;
+}
+#bookPage p {
+  margin: 0;
+  color: #f6e0bd;
+}
+#bookPage .bookInfo {
+  text-align: center;
+  margin: 12px 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.regionHead,
+.regionName,
+.wordCard,
+.chooseWord,
+.progressPanel,
+.letterDetail,
+.practiceIntro,
+.badge,
+.mapLink,
+.legend,
+.exampleWord {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.regionHead,
+.legend {
+  justify-content: space-between;
+}
+.regionName {
+  padding: 4px 12px;
+  text-align: left;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+.regionName .picture {
+  width: 45px;
+}
+h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.17;
+}
+.step {
+  font-size: 29px;
+  line-height: 0.95;
+  min-width: 46px;
+  padding: 4px 8px 9px;
+}
+.wordGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.wordCard {
+  padding: 4px;
+  border: 2px solid #271b18;
+  background: #fff0c9;
+  box-shadow:
+    inset 0 -4px #d8b57c,
+    0 2px #1b0c0c66;
+  border-radius: 6px;
+  gap: 2px;
+  color: #43291d;
+}
+.wordCard.tracked {
+  background: #d2f5db;
+  box-shadow:
+    inset 0 0 0 3px #3ab293,
+    inset 0 -6px #8bcca6;
+}
+.chooseWord {
+  border: 0;
+  box-shadow: none;
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  background: none;
+  text-align: left;
+}
+.chooseWord:hover {
+  outline: none;
+  background: #93541115;
+}
+.chooseWord .picture {
+  width: clamp(38px, 5vw, 56px);
+}
+.trans {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+}
+.trans bdi {
+  font-size: 24px;
+  line-height: 1.35;
+  font-weight: 850;
+}
+.trans .mini {
+  font-size: 13px;
+  line-height: 1.18;
+  color: #805333;
+  max-width: 100%;
+}
+.trans .stars {
+  margin: 3px 0 1px;
+  gap: 2px;
+}
+.trans .stars canvas {
+  width: 14px;
+}
+.trans .dimmed {
+  opacity: 0.7;
+  filter: brightness(0.54) sepia(1);
+  opacity: 0.48;
+}
+.bookControls {
+  display: grid;
+  gap: 3px;
+  padding: 3px;
+}
+.bookControls .soundBtn,
+.travel {
+  width: 52px;
+  min-height: 34px;
+  height: auto;
+  font-size: 13px;
+  padding: 6px;
+  color: var(--cream);
+}
+.bookControls .soundBtn canvas {
+  width: 20px;
+}
+.progressPanel,
+.practiceIntro,
+.letterDetail {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #2119199c;
+  border: 2px solid #1e1515;
+  text-align: left;
+}
+.progressPanel > div,
+.practiceIntro > div,
+.letterText {
+  flex: 1;
+}
+.progressPanel canvas {
+  width: 45px;
+  height: auto;
+}
+.progressPanel b {
+  color: var(--gold);
+}
+#bookPage .progressPanel p,
+#bookPage .practiceIntro p,
+#bookPage .letterDetail p {
+  line-height: 1.3;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.progressPanel button {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.legend {
+  color: #ffdc90;
+  font-weight: 800;
+  margin: 8px 3px;
+  font-size: 14px;
+}
+.atlas {
+  position: relative;
+  isolation: isolate;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+}
+.atlas > canvas {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  touch-action: pan-y;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px;
+  background: var(--cream);
+  border-radius: 8px;
+  border: 3px solid #292131;
+  box-shadow:
+    inset 0 -4px #d9ad6d,
+    0 4px #173e4888;
+}
+.pin[aria-current="true"],
+.pin:hover {
+  outline: 3px solid #ffdc60;
+  outline-offset: 1px;
+  background: #fff5d7;
+}
+.pin .picture {
+  width: clamp(24px, 7vw, 46px);
+}
+.pin small {
+  position: absolute;
+  bottom: -6px;
+  right: -7px;
+  background: #362423;
+  color: #ffda8c;
+  min-width: 21px;
+  padding: 2px;
+  font: 900 12px Nunito;
+  letter-spacing: 0;
+  border-radius: 5px;
+}
+.pin.earned {
+  background: #82efb2;
+}
+.atlasList,
+.badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.mapLink {
+  padding: 8px;
+  font-weight: 800;
+  text-align: left;
+  background: #51382e;
+  color: var(--cream);
+  font-size: 14px;
+}
+.mapLink b,
+.mapLink .amount {
+  color: #ffd883;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.mapLink b {
+  min-width: 14px;
+  text-align: center;
+}
+.mapLink .amount {
+  margin-left: auto;
+}
+.mapLink.tracked {
+  background: #22665f;
+}
+.alphabetGrid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.alphabetTile {
+  padding: 4px 0 8px;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  color: #472e1d;
+  background: #ffebbd;
+  font: 900 13px Nunito;
+}
+.alphabetTile bdi {
+  font-weight: 820;
+  font-size: 28px;
+  line-height: 1.55;
+}
+.alphabetTile.learned {
+  background: #a0e4c4;
+}
+.alphabetTile[aria-pressed="true"],
+.alphabetTile:hover {
+  background: var(--gold);
+  outline: 2px solid #f7bd52;
+  outline-offset: 0;
+}
+.letterLarge {
+  min-width: 50px;
+  text-align: center;
+  font-size: 45px;
+  color: var(--gold);
+  font-weight: 900;
+}
+.letterText b {
+  font-size: 17px;
+}
+.alternate {
+  padding: 1px 5px 2px;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  color: var(--gold);
+  margin-top: 4px;
+}
+.alternate bdi {
+  font-size: 19px;
+}
+.exampleWord {
+  padding: 5px 10px;
+  gap: 7px;
+  background: #5f4437;
+}
+.exampleWord bdi {
+  font-size: 23px;
+}
+.exampleWord .picture,
+.badge .picture {
+  width: 40px;
+}
+.practiceIntro {
+  margin: 8px 0;
+}
+.badge {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 9px;
+  text-align: left;
+  padding: 10px;
+}
+.badge.earned {
+  background: #1d796a;
+}
+.badge .picture {
+  grid-row: span 2;
+}
+.badge span {
+  font-size: 12px;
+  color: var(--gold);
+}
+#craftPages {
+  margin-bottom: 0;
+}
+#description {
+  margin: 10px 0;
+  line-height: 1.4;
+}
+.palette {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.blockPick {
+  display: grid;
+  justify-items: center;
+  padding: 4px;
+  font-size: 13px;
+}
+.blockPick[aria-pressed="true"] {
+  outline: 3px solid #ffcf76;
+}
+.blockPick canvas {
+  width: 44px;
+  height: auto;
+}
+.blockPick small {
+  margin: 2px;
+}
+.recipe:disabled {
+  opacity: 0.72;
+}
+
+/* Keep the entire answer area tappable, even on a short landscape screen. */
+:is(.building, .learning)
+  :is(#target, #pad, #actions, nav, #tour, footer, #journeyTip, #capture, #aim) {
+  display: none !important;
+}
+:is(.building, .learning) #view {
+  pointer-events: none;
+}
+#studyShade {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 28, 35, 0.39);
+  backdrop-filter: blur(6px);
+}
+#lesson,
+#buildHUD {
+  position: fixed;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 18px 21px;
+  width: min(450px, 94vw);
+  max-height: 94dvh;
+  border-radius: 10px;
+  border: 4px solid #251a1b;
+  background: #4c3229;
+  box-shadow:
+    0 6px #21141988,
+    inset 0 0 0 2px #bc8850,
+    0 22px 60px #16142755;
+  overflow: auto;
+  text-align: center;
+  overscroll-behavior: contain;
+}
+#lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#lesson button,
+#buildHUD button {
+  touch-action: pan-y;
+}
+#stage,
+#planTitle {
+  font: 700 17px/1.2 var(--display);
+  text-transform: uppercase;
+  text-align: left;
+  letter-spacing: 0.6px;
+}
+#steps,
+#layerMeter {
+  display: flex;
+  gap: 5px;
+}
+#steps:empty {
+  display: none;
+}
+#steps i,
+#layerMeter i {
+  flex: 1;
+  height: 7px;
+  background: #2c1c19;
+  box-shadow: 0 1px #86593d;
+}
+#steps .filled,
+#layerMeter .filled {
+  background: var(--aqua);
+}
+#steps .active,
+#layerMeter .active {
+  background: var(--gold);
+}
+.lessonScroll {
+  background: #fff2d2;
+  box-shadow: inset 0 -5px #dfbb89;
+  border: 3px solid #2b1c19;
+  border-radius: 7px;
+  padding: 18px 14px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #432819;
+  max-height: 64dvh;
+}
+#clue,
+#practice,
+#guide,
+#stones,
+#tools,
+#buildOptions,
+.reward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#practice {
+  flex-direction: column;
+}
+#clue {
+  gap: 10px;
+}
+#clue > .picture {
+  width: 106px;
+}
+#practice .wordBig {
+  font-weight: 900;
+  line-height: 1.56;
+  font-size: clamp(40px, 6.7vw, 60px);
+  color: #33201a;
+}
+.latin {
+  color: #906036;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+#guide {
+  font-weight: 1000;
+  font-size: 23px;
+  line-height: 1.2;
+  margin: 11px 0 0;
+  gap: 5px;
+  flex-wrap: wrap;
+  white-space: normal;
+}
+#spellTip {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 8px auto 0;
+  color: #714931;
+  line-height: 1.35;
+  text-align: center;
+}
+#spellTip:empty,
+#guide:empty,
+#answer:empty,
+#stones:empty {
+  display: none;
+}
+#stones {
+  gap: 8px;
+  margin: 16px auto 0;
+  flex-wrap: wrap;
+}
+#answer {
+  margin: 13px 0 0;
+  color: #9b3e23;
+  font-weight: 850;
+  font-size: 14px;
+  line-height: 1.35;
+}
+#tools {
+  gap: 8px;
+}
+#tools .primary {
+  flex: 1;
+  font-size: 17px;
+}
+#hint {
+  margin-left: auto;
+  padding: 8px 20px;
+}
+#stones button:not(.buildAction),
+.wordBrick {
+  color: #3a251a;
+  border: 2px solid #4f3425;
+  border-radius: 6px;
+  background: #fffaf0;
+  min-width: 54px;
+  min-height: 56px;
+  box-shadow:
+    inset 0 -5px #e9c389,
+    0 2px #80562e40;
+  display: grid;
+  place-items: center;
+  padding: 6px 10px 10px;
+  flex: 0 1 auto;
+}
+#stones button:hover:not(:disabled),
+.wordBrick:hover:not(:disabled) {
+  background: #ffdf89;
+  outline: 0;
+  transform: translateY(-1px);
+}
+#stones bdi,
+.wordBrick bdi {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+#stones .choice.wrong {
+  background: #ffd5bd;
+  box-shadow: inset 0 -5px #eba888;
+}
+#stones .choice.suggested {
+  background: #dbffdf;
+  border-color: var(--green);
+  box-shadow:
+    inset 0 -5px #91d1b5,
+    0 0 0 2px #3aa881;
+}
+#stones .letterKey {
+  min-width: 46px;
+  padding: 4px 7px 10px;
+}
+#stones.sample {
+  gap: 5px;
+}
+.letterKey span {
+  font-size: 12px;
+  line-height: 1.2;
+}
+.highlightLetter {
+  color: #127565;
+  background: #bcebc9;
+  border-radius: 4px;
+}
+.letterLine,
+.assembled {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 12px 0 3px;
+  flex-wrap: wrap;
+}
+.piece {
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+  font: 800 23px/1.5 Vazirmatn;
+  min-width: 38px;
+  min-height: 42px;
+  border-radius: 5px;
+  border: 2px solid #d7b887;
+  background: #ecd5a7;
+}
+.piece.focus {
+  background: #fff4b7;
+  border: 2px dashed #a36d1d;
+}
+.piece.set {
+  color: #145b4d;
+  background: #c5eecf;
+  border-color: #61af91;
+}
+.assembled .piece {
+  min-width: 54px;
+}
+.sentenceText {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.64;
+}
+#lesson:is([data-mode="spell"], [data-mode="gap"]) #clue > .picture {
+  width: 50px;
+}
+.gloss {
+  font-size: 18px;
+}
+#lesson[data-mode="gap"] .latin,
+#lesson[data-mode="spell"] .latin {
+  margin-top: 8px;
+}
+#lesson #stones.pictureChoices {
+  flex-wrap: nowrap;
+}
+#lesson #stones.pictureChoices button {
+  padding: 8px 2px 12px;
+  flex: 1;
+  gap: 5px;
+  font-size: clamp(11px, 2.7vw, 14px);
+  overflow-wrap: anywhere;
+}
+.pictureChoices .picture {
+  width: min(68px, 16vw);
+}
+.listenBig {
+  width: 95px;
+  height: 83px;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 4px #ace4cf88,
+    inset 0 -7px #135e56,
+    0 3px #71441d42;
+  margin: 8px;
+}
+.listenBig canvas {
+  width: 48px;
+  height: auto;
+}
+.speaking :is(#listen, #repeat, .listenBig) canvas {
+  animation: playbeat 0.58s ease infinite alternate;
+}
+@keyframes playbeat {
+  from {
+    transform: scale(0.89);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+#stones.wordChoices bdi,
+.wordBrick bdi {
+  font-size: 24px;
+}
+#lesson[data-mode="won"] #stones,
+#lesson[data-mode="sentenceWon"] #stones {
+  flex-direction: column;
+  gap: 12px;
+}
+#lesson[data-mode="won"] #clue > .picture,
+#lesson[data-mode="sentenceWon"] #clue > .picture {
+  width: 76px;
+}
+#lesson[data-mode="won"] #practice .wordBig {
+  font-size: 43px;
+}
+#lesson[data-mode="won"] #spellTip {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+}
+#spellTip .stars canvas {
+  width: 30px;
+}
+#clue .stars canvas {
+  width: 39px;
+}
+.reward {
+  gap: 6px;
+  line-height: 1.2;
+  color: #1a705b;
+}
+.reward canvas {
+  width: 35px;
+  height: auto;
+  image-rendering: pixelated;
+}
+#buildHUD {
+  top: auto;
+  bottom: var(--edge);
+  transform: translateX(-50%);
+  width: min(510px, 95vw);
+  padding: 14px 18px;
+}
+#buildHUD .title {
+  margin-bottom: 8px;
+}
+#planTask {
+  font-weight: 850;
+  margin: 10px 0;
+  font-size: 19px;
+}
+#buildOptions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#planFeedback:not(:empty) {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--gold);
+}
+#journeyTip {
+  position: fixed;
+  left: var(--edge);
+  top: calc(var(--edge) + 105px);
+}
+#buildTip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+#buildTip canvas {
+  width: 29px;
+  height: auto;
+  image-rendering: pixelated;
+}
+#tour:not([hidden]) ~ #journeyTip {
+  display: none;
+}
+.celebration {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+.celebration i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -22px;
+  left: var(--x);
+  background: #ffca50;
+  animation: drift 1.55s var(--delay) ease-in both;
+}
+.celebration i:nth-child(3n) {
+  background: #59efbf;
+}
+.celebration i:nth-child(3n + 2) {
+  background: #ff7980;
+}
+@keyframes drift {
+  to {
+    transform: translate(30px, 105dvh) rotate(var(--spin));
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 850px), (pointer: coarse) {
+  #target {
+    padding: 4px;
+    gap: 3px;
+  }
+  #target #journal {
+    gap: 7px;
+  }
+  #quest {
+    font-size: 11px;
+  }
+  #bookArt canvas {
+    width: 29px;
+  }
+  #heading {
+    margin: 0;
+    gap: 5px;
+  }
+  #heading bdi {
+    font-size: 20px;
+  }
+  #heading .reading {
+    font-size: 13px;
+  }
+  #target #listen {
+    padding: 4px;
+  }
+  #tally {
+    font-size: 9px;
+  }
+  #route {
+    gap: 4px;
+  }
+  #regionProgress {
+    font-size: 9px;
+  }
+  #miniProgress span {
+    height: 4px;
+    min-width: 5px;
+  }
+  #tour,
+  #journeyTip {
+    top: 82px;
+  }
+  #tour {
+    width: min(263px, calc(100vw - 20px));
+  }
+  #fly {
+    height: 40px;
+  }
+  #step {
+    font-size: 12px;
+  }
+  #keys {
+    display: none;
+  }
+  #lesson,
+  #buildHUD {
+    padding: 12px;
+  }
+}
+@media (max-width: 625px) {
+  dialog {
+    padding: 12px;
+  }
+  dialog .title h2 {
+    font-size: 23px;
+  }
+  .switches {
+    gap: 3px;
+    margin: 8px 0;
+  }
+  .switches button {
+    padding: 5px;
+    font-size: 13px;
+  }
+  .regionName {
+    gap: 6px;
+    padding: 2px 4px;
+  }
+  .regionName .picture {
+    width: 37px;
+  }
+  .regionName small {
+    font-size: 10px;
+  }
+  .regionName h3 {
+    font-size: 18px;
+  }
+  .step {
+    min-width: 38px;
+  }
+  .wordGrid {
+    gap: 5px;
+  }
+  .wordCard {
+    display: grid;
+    gap: 0;
+    min-width: 0;
+  }
+  .chooseWord {
+    padding: 3px;
+    gap: 4px;
+  }
+  .chooseWord .picture {
+    width: 33px;
+  }
+  .trans bdi {
+    font-size: 19px;
+  }
+  .trans .mini {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .trans .stars canvas {
+    width: 11px;
+  }
+  .bookControls {
+    display: flex;
+    gap: 5px;
+  }
+  .bookControls .soundBtn,
+  .travel {
+    width: auto;
+    min-width: 36px;
+    min-height: 32px;
+  }
+  .bookControls .travel {
+    flex: 1;
+  }
+  .bookControls .soundBtn canvas {
+    width: 17px;
+  }
+  #bookPage .bookInfo {
+    font-size: 12px;
+    margin: 7px auto;
+  }
+  .progressPanel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 9px;
+    padding: 8px;
+    text-align: center;
+  }
+  .progressPanel > div {
+    grid-column: span 2;
+  }
+  .progressPanel canvas {
+    display: none;
+  }
+  .progressPanel button {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .legend {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .mapLink {
+    font-size: 12px;
+    gap: 4px;
+    padding: 7px 4px;
+  }
+  .mapLink b,
+  .mapLink .amount {
+    font-size: 11px;
+  }
+  .pin {
+    padding: 2px;
+    border-width: 2px;
+  }
+  .pin small {
+    min-width: 14px;
+    font-size: 10px;
+    padding: 1px;
+  }
+  .alphabetGrid {
+    gap: 4px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .alphabetTile {
+    font-size: 11px;
+    padding: 1px 0 6px;
+  }
+  .alphabetTile bdi {
+    font-size: 23px;
+  }
+  .letterDetail {
+    padding: 6px;
+    flex-wrap: wrap;
+  }
+  .letterDetail .exampleWord {
+    width: 100%;
+    justify-content: center;
+  }
+  .letterLarge {
+    font-size: 34px;
+    min-width: 32px;
+  }
+  .practiceIntro {
+    padding: 8px;
+  }
+  .practiceIntro h3 {
+    font-size: 17px;
+  }
+  .practiceIntro .picture {
+    display: none;
+  }
+  .badge {
+    padding: 7px;
+    gap: 4px;
+  }
+  .badge span {
+    grid-column: span 2;
+    font-size: 11px;
+  }
+  .badge .picture {
+    width: 30px;
+    grid-row: 1;
+  }
+  .badge b {
+    font-size: 12px;
+  }
+  .primary,
+  .secondary {
+    padding: 7px 10px;
+  }
+  .palette {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #lesson {
+    gap: 8px;
+  }
+  .lessonScroll {
+    padding: 12px 8px 14px;
+  }
+  #guide {
+    font-size: 20px;
+  }
+  #spellTip {
+    font-size: 14px;
+  }
+  #stones {
+    gap: 5px;
+  }
+  .piece {
+    min-width: 30px;
+    min-height: 37px;
+    font-size: 20px;
+  }
+  #stones .letterKey {
+    min-width: 34px;
+    padding: 3px 6px 10px;
+  }
+  #stones bdi {
+    font-size: 26px;
+  }
+  #stones.wordChoices bdi,
+  .wordBrick bdi {
+    font-size: 20px;
+  }
+  .wordBrick {
+    padding: 5px 7px 9px;
+  }
+  #buildOptions {
+    gap: 5px;
+  }
+  #stage,
+  #planTitle {
+    font-size: 14px;
+  }
+  #inventory button {
+    touch-action: manipulation;
+  }
+}
+@media (max-width: 500px) {
+  #heading .reading {
+    display: none;
+  }
+  #look {
+    display: none;
+  }
+  #tour {
+    width: 220px;
+  }
+  #tour #tip {
+    font-size: 13px;
+  }
+  #target #listen {
+    border: none;
+    box-shadow: none;
+    background: none;
+  }
+  #target #journal {
+    gap: 4px;
+  }
+  #quest {
+    letter-spacing: 0;
+  }
+  nav button {
+    padding: 5px;
+    border-width: 2px;
+  }
+  nav canvas {
+    width: 20px;
+    height: 20px;
+  }
+  #fly {
+    font-size: 11px;
+    height: 34px;
+  }
+  #capture {
+    font-size: 16px;
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 380px) {
+  #fly {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+  }
+  #bookArt canvas {
+    width: 23px;
+    height: auto;
+  }
+  #target #journal {
+    gap: 3px;
+  }
+  #heading {
+    gap: 3px;
+  }
+  #heading #distance {
+    display: none;
+  }
+  #heading bdi {
+    font-size: 18px;
+  }
+  #target #listen {
+    padding: 3px;
+  }
+  #huntBar button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  #bookPage .bookInfo {
+    font-size: 11px;
+  }
+  #target {
+    gap: 0;
+  }
+  #inventory {
+    gap: 1px;
+  }
+  #buildHUD {
+    padding: 10px;
+  }
+}
+@media (max-height: 540px) {
+  #lesson {
+    width: min(615px, 96vw);
+    padding: 8px 11px;
+    gap: 6px;
+  }
+  .lessonScroll {
+    padding: 8px 9px;
+  }
+  #lesson #clue > .picture,
+  .listenBig {
+    width: 46px;
+    height: auto;
+  }
+  .listenBig {
+    margin: 0;
+    padding: 6px;
+  }
+  .listenBig canvas {
+    width: 26px;
+  }
+  #lesson #practice .wordBig,
+  #lesson[data-mode="won"] #practice .wordBig {
+    font-size: 30px;
+    line-height: 1.45;
+  }
+  #practice {
+    flex-direction: row;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #clue:not(:empty),
+  #practice:not(:empty) {
+    display: inline-flex;
+    vertical-align: middle;
+    margin: 0 6px;
+  }
+  .latin,
+  #guide {
+    font-size: 16px;
+    margin-top: 3px;
+  }
+  #spellTip,
+  #answer {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  #stones,
+  .letterLine,
+  .assembled {
+    margin-top: 6px;
+  }
+  #stones button:not(.buildAction),
+  .wordBrick {
+    min-height: 42px;
+    padding: 2px 6px 6px;
+  }
+  #stones .choice bdi,
+  #stones .letterKey bdi {
+    font-size: 21px;
+  }
+  .pictureChoices .picture {
+    width: 36px;
+  }
+  #lesson #stones.pictureChoices button {
+    padding: 4px 0 8px;
+    font-size: 12px;
+  }
+  #lesson[data-mode="won"] #stones,
+  #lesson[data-mode="won"] #spellTip {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
+  #capture {
+    top: 55%;
+  }
+  #tour {
+    max-height: calc(100dvh - 120px);
+    width: min(240px, 35vw);
+  }
+  #tour #tip {
+    margin: 4px 0;
+    font-size: 12px;
+  }
+  #tour #task {
+    font-size: 15px;
+  }
+  #planTask {
+    margin: 4px 0;
+    font-size: 15px;
+  }
+  #buildHUD {
+    padding: 7px 12px;
+    bottom: 6px;
+  }
+  #planFeedback:not(:empty) {
+    margin-top: 5px;
+    font-size: 12px;
+  }
+  #buildHUD .title {
+    margin-bottom: 3px;
+  }
+  #buildHUD #layerMeter {
+    display: none;
+  }
+  #buildHUD button {
+    min-height: 35px;
+  }
+  .wordBrick bdi {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 760px) {
+  #menu[data-view="words"][data-page="map"] {
+    width: min(966px, 96vw);
+  }
+  .atlasLayout {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) minmax(217px, 27%);
+    gap: 16px;
+  }
+  .atlasLayout .atlasList {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .atlasList .mapLink {
+    padding: 4px 8px;
+    min-height: 33px;
+  }
+  .pin .picture {
+    width: clamp(36px, 4.2vw, 48px);
+  }
+}
+.atlasLayout {
+  margin-top: 12px;
+}
+#buildTip {
+  background: #245950;
+  color: var(--cream);
+}
+
+#huntBar {
+  position: fixed;
+  display: flex;
+  gap: 5px;
+  left: var(--edge);
+  top: calc(var(--edge) + 105px);
+}
+#huntBar button {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+#helpHunt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #25756a;
+}
+#helpHunt bdi {
+  font-size: 20px;
+}
+#heading .huntGoal {
+  font-weight: 850;
+  font-size: 17px;
+}
+#heading .picture {
+  width: 38px;
+}
+#lesson #stones .huntWord {
+  gap: 6px;
+  padding: 6px 9px;
+}
+#lesson #stones .huntWord bdi {
+  font-size: 19px;
+}
+.huntWord .picture {
+  width: 46px;
+}
+#stones.sample {
+  flex-wrap: nowrap;
+}
+#lesson #stones.sample .letterKey {
+  padding-inline: 3px;
+  min-width: 0;
+  flex: 0 1 47px;
+}
+#lesson #stones.sample .letterKey span {
+  font-size: clamp(10px, 2.5vw, 12px);
+}
+#lesson #stones.sample .letterKey bdi {
+  font-size: clamp(20px, 5.6vw, 26px);
+}
+@media (max-width: 850px), (pointer: coarse) {
+  #huntBar {
+    top: 82px;
+  }
+  #heading .huntGoal {
+    font-size: 13px;
+  }
+  #heading .picture {
+    width: 26px;
+  }
+}
+@media (max-width: 500px) {
+  #lesson #stones.sample {
+    gap: 3px;
+  }
+  #lesson #stones.sample .letterKey {
+    padding-inline: 0;
+  }
+  #heading:has(.huntGoal) #distance {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  #lesson #stones.sample .letterKey span {
+    font-size: 9px;
+  }
+  #heading:has(.huntGoal) .picture {
+    display: none;
+  }
+  .letterLine,
+  .assembled {
+    gap: 3px;
+  }
+  .letterLine .piece {
+    min-width: 27px;
+    padding: 0 3px;
+  }
+}
+
+.alphabetTile.mastered {
+  position: relative;
+}
+.alphabetTile.mastered:before {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  content: "★";
+  color: #8b4712;
+  font-size: 14px;
+}
+.letterLaunch {
+  font-size: 13px;
+  white-space: nowrap;
+}
+#lesson #stones.letterHunt {
+  flex-wrap: nowrap;
+}
+#lesson #stones.letterHunt .choice {
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  padding: 5px 2px 10px;
+}
+.letterHunt .picture {
+  width: min(15vw, 54px);
+}
+#lesson #stones.letterHunt bdi {
+  font-size: clamp(16px, 4.4vw, 22px);
+}
+.champion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px;
+  background: #136361;
+  border: 2px solid #171715;
+  border-radius: 7px;
+}
+.champion .picture {
+  width: 43px;
+}
+.champion b {
+  font: 700 18px/1.2 var(--display);
+  color: #ffedb7;
+}
+@media (max-width: 625px) {
+  .letterDetail .letterLaunch {
+    width: 100%;
+    font-size: 14px;
+  }
+  .letterDetail {
+    gap: 6px;
+  }
+  .letterDetail .exampleWord {
+    padding: 2px;
+  }
+}
+@media (max-height: 540px) {
+  #lesson #clue .listenBig {
+    padding: 5px;
+    min-height: 40px;
+  }
+  #lesson .lessonScroll #clue .stars {
+    padding: 4px;
+  }
+}
+
+#wildCue {
+  position: fixed;
+  top: 60%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  padding: 5px 12px;
+  background: #193d39f0;
+  border: 2px solid #192521;
+  color: #fff0ca;
+}
+#wildCue bdi {
+  font-size: 24px;
+}
+#wildCue canvas {
+  width: 24px;
+  height: auto;
+  image-rendering: pixelated;
+}
+:is(.learning, .building) #wildCue {
+  display: none;
+}
+@media (max-height: 540px) {
+  #wildCue {
+    top: 54%;
+  }
+}
+
+@media (max-height: 530px) and (min-width: 541px) and (max-width: 766px) {
+  footer {
+    left: calc(50% + 30px);
+    --slot: clamp(25px, calc((100vw - 278px) / 10), 42px);
+  }
+  #inventory button.active {
+    outline-width: 3px;
+  }
+  #feedback {
+    max-width: 52vw;
+  }
+}
+@media (max-height: 530px) and (max-width: 540px) {
+  #pad,
+  #actions {
+    bottom: calc(var(--slot) + 21px);
+  }
+  footer {
+    --slot: clamp(26px, 8.6vw, 42px);
+  }
+}
+@media (max-height: 405px) {
+  #tour {
+    max-height: calc(100dvh - 196px);
+    overflow: auto;
+  }
+  #actions button {
+    padding-block: 5px;
+    margin-top: 1px;
+  }
+}
