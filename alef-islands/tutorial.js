@@ -30,7 +30,7 @@ const tutorial = (() => {
     [
       "word",
       "Learn a word",
-      "Walk up to a golden sign. Listen to the word, pick its letters from right to left and match the picture.",
+      "Walk up to a sign. Spell the word from right to left, match the picture, then listen and choose the word.",
     ],
     [
       "craft",
@@ -48,7 +48,6 @@ const tutorial = (() => {
   function close(done) {
     active = false;
     $("tour").hidden = true;
-    $("spellTip").hidden = true;
     $("lesson").classList.remove("guided");
     $("inventory").classList.remove("highlight");
     $("craft").classList.remove("highlight");
@@ -70,13 +69,11 @@ const tutorial = (() => {
     const [id, title, desktop, mobile] = next;
     current = id;
     $("tour").hidden = phase !== "walk";
-    $("step").textContent =
-      "TUTORIAL  " + (finished.size + 1) + " / " + tasks.length;
+    $("step").textContent = "TUTORIAL  " + (finished.size + 1) + " / " + tasks.length;
     $("task").textContent = title;
     $("tip").textContent = touch.matches && mobile ? mobile : desktop;
     $("inventory").classList.toggle("highlight", id === "place");
     $("craft").classList.toggle("highlight", id === "craft");
-    $("spellTip").hidden = false;
     $("lesson").classList.add("guided");
     tasks.forEach(([name], i) =>
       progress.children[i].classList.toggle("done", finished.has(name)),
@@ -87,12 +84,12 @@ const tutorial = (() => {
     placed = null;
     active = true;
     if (freeBuild || stock[BRICK]) select(BRICK);
-    else if (!stock[selected])
-      select(slots.find((type) => stock[type]) ?? PLANK);
+    else if (!stock[selected]) select(slots.find((type) => stock[type]) ?? PLANK);
     render();
   }
   function update(hit) {
-    if (!active || $("menu").open) return;
+    if (!active || $("menu").open || hunt) return;
+    if (!["walk", "learn", "spell", "gap", "match", "hear", "won"].includes(phase)) return;
     if (phase !== "walk") {
       if (phase === "won" && !finished.has("word")) {
         finished.add("word");
@@ -105,12 +102,7 @@ const tutorial = (() => {
       return;
     }
     if ($("tour").hidden) render();
-    if (
-      current === "look" &&
-      hit &&
-      hit.normal.y === 1 &&
-      camera.rotation.x < -0.15
-    ) {
+    if (current === "look" && hit && hit.normal.y === 1 && camera.rotation.x < -0.15) {
       finished.add("look");
       render();
     }
@@ -126,8 +118,7 @@ const tutorial = (() => {
     } else if (action === "mine" && id === placed && !finished.has("mine")) {
       finished.add("mine");
       render();
-      if (current === "walk" || current === "word")
-        camera.lookAt(signs[level].position);
+      if (current === "walk" || current === "word") camera.lookAt(signs[level].position);
     }
   }
   function crafting() {

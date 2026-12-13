@@ -1,7 +1,6 @@
 const keys = new Set(),
   signs = [],
   solid = [],
-  tabs = [],
   ray = new T.Raycaster();
 const eyeHeight = 1.65;
 let ignore = -1,
@@ -18,115 +17,199 @@ function box(x, y, z, w, h, d, color, parent = scene) {
   parent.add(obj);
   return obj;
 }
+// A wooden hub carries the turning sails. Removing its block stops the mill.
+const sails = new T.Group();
+sails.position.set(mill.x + 0.5, mill.y + 7.5, mill.z + 4.22);
+scene.add(sails);
+for (let n = 0; n < 4; n++) {
+  const blade = new T.Group();
+  blade.rotation.z = (n * Math.PI) / 2;
+  sails.add(blade);
+  box(0, 2.38, 0, 0.28, 4.9, 0.23, 0x643827, blade);
+  box(0.68, 2.93, -0.04, 1.14, 3.3, 0.16, 0xffefc8, blade);
+  box(0.68, 4.36, 0.01, 1.14, 0.46, 0.21, 0xbf4831, blade);
+  box(0.68, 1.66, 0.01, 1.14, 0.21, 0.21, 0xd9aa60, blade);
+  for (let k = 0; k < 3; k++)
+    box(0.68, 2.1 + k * 0.74, 0.06, 1.14, 0.085, 0.13, 0xe6ca8b, blade);
+}
+box(0, 0, 0.09, 1.09, 1.09, 0.69, 0x69331e, sails);
+box(0, 0, 0.49, 0.72, 0.72, 0.2, 0xffc23f, sails);
+const gentleMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const bounds = (obj) => new T.Box3().setFromObject(obj);
-lessons.forEach((lesson, i) => {
-  const [x, z] = locations[i],
-    y = height(x, z);
-  const panel = box(x + 0.5, y + 1.8, z + 0.5, 2.65, 1.6, 0.22, 0x794024);
-  solid.push(panel, box(x + 0.5, y + 0.5, z + 0.5, 0.32, 1, 0.32, 0x784126));
-  const g = surface(512, 288);
-  g.fillStyle = "#f1be60";
-  g.fillRect(0, 0, 512, 288);
-  g.fillStyle = "#ffda83";
-  g.fillRect(8, 8, 496, 270);
-  g.fillStyle = "#714428";
-  for (const a of [15, 476])
-    for (const b of [16, 252]) g.fillRect(a, b, 18, 18);
-  g.fillStyle = "#38231c";
-  g.font = "bold 156px Vazirmatn,Tahoma,sans-serif";
+const signFace = new T.PlaneGeometry(2.5, 1.47);
+const signPosts = new T.Group();
+scene.add(signPosts);
+function repaintSign(i) {
+  const l = lessons[i],
+    panel = signs[i],
+    { g, map } = panel.userData,
+    done = completed.has(l.id);
+  g.fillStyle = done ? "#18715e" : "#b47730";
+  g.fillRect(0, 0, 512, 300);
+  g.fillStyle = done ? "#bdedbc" : "#ffda89";
+  g.fillRect(8, 8, 496, 284);
+  g.fillStyle = done ? "#e0ffd3" : "#ffedb3";
+  g.fillRect(14, 14, 484, 264);
+  g.fillStyle = done ? "#277d5c" : "#925525";
+  for (const x of [21, 467]) for (const y of [21, 255]) g.fillRect(x, y, 23, 23);
+  g.direction = "rtl";
   g.textAlign = "center";
-  g.fillText(lesson.word, 256, 193);
-  const map = mapFor(g.canvas);
+  g.textBaseline = "middle";
+  g.fillStyle = done ? "#184b40" : "#422621";
+  let size = 156;
+  do {
+    g.font = "900 " + size + "px Vazirmatn,Tahoma,sans-serif";
+    size -= 5;
+  } while (g.measureText(l.word).width > 414 && size > 55);
+  const m = g.measureText(l.word);
+  g.fillText(l.word, 256, 145 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+  map.needsUpdate = true;
+}
+lessons.forEach((lesson, i) => {
+  const [x, z] = lesson.coords,
+    y = height(x, z);
+  const panel = box(x + 0.5, y + 1.8, z + 0.5, 2.65, 1.6, 0.22, 0x764522, signPosts);
+  const post = box(x + 0.5, y + 0.5, z + 0.5, 0.32, 1, 0.32, 0x764522, signPosts);
+  const g = surface(512, 300),
+    map = mapFor(g.canvas),
+    mat = new T.MeshBasicMaterial({ map });
+  const [cx, cz] = regions[lesson.area].center;
+  const flip = lesson.area > 0 && Math.abs(x - cx) > Math.abs(z - cz);
+  if (flip) panel.rotation.y = Math.PI / 2;
+  const parts = [panel, post];
   for (const side of [-1, 1]) {
-    const face = new T.Mesh(
-      new T.PlaneGeometry(2.48, 1.44),
-      new T.MeshBasicMaterial({ map }),
-    );
+    const face = new T.Mesh(signFace, mat);
     face.position.copy(panel.position);
-    face.position.z += side * 0.12;
-    if (side < 0) face.rotation.y = Math.PI;
-    scene.add(face);
+    face.position[flip ? "x" : "z"] += side * 0.117;
+    face.rotation.y = (flip ? Math.PI / 2 : 0) + (side < 0 ? Math.PI : 0);
+    signPosts.add(face);
+    parts.push(face);
   }
+  const seal = new T.Sprite(
+    new T.SpriteMaterial({
+      map: mapFor(picture(lesson.id)),
+      transparent: true,
+      alphaTest: 0.4,
+    }),
+  );
+  seal.position.copy(panel.position);
+  seal.position.y += 1.47;
+  seal.scale.setScalar(1.04);
+  signPosts.add(seal);
+  panel.userData = { g, map, parts, seal };
+  solid.push(panel, post);
   signs.push(panel);
-  const b = document.createElement("button"),
-    word = document.createElement("b"),
-    label = document.createElement("span");
-  word.lang = "fa";
-  word.dir = "rtl";
-  word.textContent = lesson.word;
-  b.append(word, lesson.place, label);
-  b.onclick = () => {
-    $("menu").close();
-    navigate(i);
-  };
-  $("destinations").append(b);
-  tabs.push(label);
+  repaintSign(i);
 });
+document.fonts
+  ?.load("900 120px Vazirmatn", "آب")
+  .then(() => lessons.forEach((l, i) => repaintSign(i)))
+  .catch(() => {});
 const signBoxes = solid.map(bounds);
+const nearbySigns = new Set();
+function refreshSigns() {
+  nearbySigns.clear();
+  signs.forEach((s, i) => {
+    const shown = s.position.distanceToSquared(pos) < 49 * 49;
+    for (const part of s.userData.parts) part.visible = shown;
+    s.userData.seal.visible = shown;
+    if (shown) nearbySigns.add(i);
+  });
+}
 const marker = new T.Mesh(
-  new T.OctahedronGeometry(0.265),
-  new T.MeshBasicMaterial({ color: 0xffce37 }),
+  new T.OctahedronGeometry(0.2),
+  new T.MeshBasicMaterial({ color: 0xffd352 }),
 );
 scene.add(marker);
-function navigate(i) {
+function moveToClear(x, z) {
+  const offsets = [
+    [0, 0],
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [2, 0],
+    [-2, 0],
+    [0, 2],
+    [0, -2],
+  ];
+  let best = -Infinity,
+    dest;
+  for (const [dx, dz] of offsets) {
+    const a = x + dx,
+      b = z + dz,
+      y = surfaceY(a, b);
+    const score =
+      -Math.abs(y - height(a, b)) * 6 - Math.abs(dx) - Math.abs(dz) - (y < 0 ? 30 : 0);
+    if (
+      score > best &&
+      !locations.some(([sx, sz]) => Math.abs(sx - a) < 2 && Math.abs(sz - b) < 2)
+    ) {
+      best = score;
+      dest = [a + 0.5, y + eyeHeight, b + 0.5];
+    }
+  }
+  if (!dest) dest = [0.5, surfaceY(0, 10) + eyeHeight, 10.5];
+  pos.set(...dest);
+  velocity = 0;
+  standing = true;
+  refreshSigns();
+}
+function travelNear(i) {
+  stopFlying();
+  moveToClear(...approach(lessons[i]));
+}
+function navigate(i, travel = false) {
+  stopHunt();
+  if (project) closeProject();
+  releaseControls();
+  stopVoice();
+  if (travel) travelNear(i);
   ignore = signs.findIndex((s) => s.position.distanceTo(pos) < 3.5);
   if (ignore === i) ignore = -1;
-  phase = "walk";
   level = i;
   index = 0;
-  show();
-  updateMouseUI();
+  practiceRun = null;
+  question = null;
+  setScreen("walk");
   camera.lookAt(signs[i].position);
+  camera.rotation.x = T.MathUtils.clamp(camera.rotation.x, -0.45, 0.35);
+  save();
 }
 function home() {
   stopFlying();
-  velocity = 0;
-  pos.set(0.5, surfaceY(0, 10) + eyeHeight, 10.5);
+  moveToClear(0, 10);
   navigate(0);
   camera.rotation.x = -0.077;
 }
 $("home").onclick = home;
 function updateSigns(time) {
   const goal = signs[level].position;
-  const bearing =
-    Math.atan2(goal.x - pos.x, pos.z - goal.z) + camera.rotation.y;
+  const bearing = Math.atan2(goal.x - pos.x, pos.z - goal.z) + camera.rotation.y;
   $("bearing").style.transform = "rotate(" + bearing + "rad)";
+  const distance = Math.round(goal.distanceTo(pos)) + " m";
+  if ($("distance").textContent !== distance) $("distance").textContent = distance;
   marker.position.copy(goal);
-  marker.position.y += 1.47 + 0.1 * Math.sin(time * 3);
+  marker.position.y += 2.39 + 0.09 * Math.sin(time * 3);
   marker.rotation.y = time;
-  marker.visible = phase === "walk";
-  signs.forEach((sign, i) => {
-    const distance = pos.distanceTo(sign.position);
-    const label =
-      (completed.has(lessons[i].id) ? "✓ " : "") + Math.round(distance) + " m";
-    if (tabs[i].textContent !== label) tabs[i].textContent = label;
-    if (i === level && $("distance").textContent !== label)
-      $("distance").textContent = label;
-    if (distance > 3.5 && ignore === i) ignore = -1;
-    if (distance < 3 && ignore !== i && (phase === "walk" || level !== i)) {
-      releaseControls();
-      level = i;
-      index = 0;
-      phase = "spell";
-      show();
-      updateMouseUI();
-      play(lessons[i].id);
+  marker.visible =
+    (!hunt || hunt.hint) && phase === "walk" && goal.distanceToSquared(pos) < 49 * 49;
+  if (ignore >= 0 && signs[ignore].position.distanceTo(pos) > 3.8) ignore = -1;
+  for (const i of nearbySigns) {
+    const s = signs[i],
+      d = s.position.distanceToSquared(pos);
+    s.userData.seal.visible = !hunt;
+    s.userData.seal.position.y = s.position.y + 1.49 + 0.085 * Math.sin(time * 2 + i);
+    if (d < 9 && ignore !== i && phase === "walk") {
+      hitSign(i);
+      break;
     }
-  });
-  if (phase !== "walk" && pos.distanceTo(signs[level].position) > 5) {
-    phase = "walk";
-    index = 0;
-    show();
-    updateMouseUI();
   }
 }
+
 function body(footClearance = 1e-6) {
   return new T.Box3(
-    new T.Vector3(
-      pos.x - 0.28,
-      pos.y - eyeHeight + footClearance,
-      pos.z - 0.28,
-    ),
+    new T.Vector3(pos.x - 0.28, pos.y - eyeHeight + footClearance, pos.z - 0.28),
     new T.Vector3(pos.x + 0.28, pos.y + 0.15, pos.z + 0.28),
   );
 }
@@ -152,9 +235,7 @@ function toggleFlight() {
   $("jump").textContent = "Up";
   $("lower").hidden = false;
   toast(
-    matchMedia("(pointer: coarse)").matches
-      ? "Flying"
-      : "Space to rise · Shift to descend",
+    matchMedia("(pointer: coarse)").matches ? "Flying" : "Space to rise · Shift to descend",
   );
 }
 $("fly").onclick = toggleFlight;
@@ -169,18 +250,11 @@ function movePlayer(dt) {
   const yaw = camera.rotation.y;
   const dx = Number(keys.has("KeyD")) - Number(keys.has("KeyA")),
     dz = Number(keys.has("KeyS")) - Number(keys.has("KeyW"));
-  const wet =
-    cell(Math.floor(pos.x), Math.floor(pos.y - 1.6), Math.floor(pos.z)) ===
-    WATER;
+  const wet = cell(Math.floor(pos.x), Math.floor(pos.y - 1.6), Math.floor(pos.z)) === WATER;
   const speed =
-    (dt *
-      (wet
-        ? 2.8
-        : keys.has("ShiftLeft") || keys.has("ShiftRight")
-          ? 7.2
-          : 4.7)) /
+    (dt * (wet ? 2.8 : keys.has("ShiftLeft") || keys.has("ShiftRight") ? 7.2 : 4.7)) /
     Math.max(1, Math.hypot(dx, dz));
-  const obstacles = [...signBoxes];
+  const obstacles = signBoxes.filter((b) => b.distanceToPoint(pos) < 4);
   for (let x = Math.floor(pos.x) - 1; x <= Math.floor(pos.x) + 1; x++)
     for (let z = Math.floor(pos.z) - 1; z <= Math.floor(pos.z) + 1; z++)
       for (let y = Math.floor(pos.y) - 3; y <= Math.floor(pos.y) + 1; y++)
@@ -193,18 +267,11 @@ function movePlayer(dt) {
     if (obstacles.some((box) => box.intersectsBox(player))) pos[axis] = old;
     return pos[axis] !== old;
   }
-  const movedX = moveHorizontal(
-    "x",
-    (dx * Math.cos(yaw) + dz * Math.sin(yaw)) * speed,
-  );
-  const movedZ = moveHorizontal(
-    "z",
-    (dz * Math.cos(yaw) - dx * Math.sin(yaw)) * speed,
-  );
+  const movedX = moveHorizontal("x", (dx * Math.cos(yaw) + dz * Math.sin(yaw)) * speed);
+  const movedZ = moveHorizontal("z", (dz * Math.cos(yaw) - dx * Math.sin(yaw)) * speed);
   if (flying) {
     const climb =
-      Number(keys.has("Space")) -
-      Number(keys.has("ShiftLeft") || keys.has("ShiftRight"));
+      Number(keys.has("Space")) - Number(keys.has("ShiftLeft") || keys.has("ShiftRight"));
     velocity = pos.y > 55 && climb > 0 ? 0 : climb * 6;
   } else velocity = Math.max(-16, velocity - 18 * dt);
   pos.y += velocity * dt;
@@ -232,6 +299,7 @@ function pick(u = 0, v = 0) {
     distance = new T.Vector3();
   let reach = 6;
   for (const box of signBoxes) {
+    if (box.distanceToPoint(pos) > reach) continue;
     const point = ray.ray.intersectBox(box, new T.Vector3());
     if (point) reach = Math.min(reach, point.distanceTo(pos));
   }
@@ -280,14 +348,11 @@ function loot(type) {
   return type;
 }
 function edit(hit, action) {
+  if (phase !== "walk" || $("menu").open) return;
   if (!hit) return toast("Aim at a block within reach.");
   let { x, y, z, type, normal } = hit;
   if (action === "mine") {
-    if (
-      y <= bottom ||
-      type === WATER ||
-      (protectedCell(x, z) && y < height(x, z))
-    )
+    if (y <= bottom || type === WATER || (protectedCell(x, z) && y < height(x, z)))
       return toast("Try another block.");
     const resource = loot(type);
     if (!freeBuild) stock[resource]++;
@@ -296,8 +361,7 @@ function edit(hit, action) {
     tone(155, 0.12, "triangle");
     if (!freeBuild) toast("+1 " + materials[resource]);
   } else {
-    if (!freeBuild && !stock[selected])
-      return toast("Gather more or open Crafting.");
+    if (!freeBuild && !stock[selected]) return toast("Gather more or open Crafting.");
     x += normal.x;
     y += normal.y;
     z += normal.z;
@@ -330,8 +394,7 @@ function locked() {
 }
 function updateMouseUI() {
   const captured = locked();
-  const prompt =
-    mouseInput && !captured && !dragLook && phase === "walk" && !$("menu").open;
+  const prompt = mouseInput && !captured && !dragLook && phase === "walk" && !$("menu").open;
   $("capture").hidden = !prompt;
   $("capture").disabled = lockPending;
   $("capture").textContent = played ? "Click to resume" : "Click to play";
@@ -408,20 +471,14 @@ function look(yaw, pitch) {
 }
 document.addEventListener("mousemove", (e) => {
   if (locked() && phase === "walk" && !$("menu").open) {
-    look(
-      camera.rotation.y - e.movementX * 0.0025,
-      camera.rotation.x - e.movementY * 0.0025,
-    );
+    look(camera.rotation.y - e.movementX * 0.0025, camera.rotation.x - e.movementY * 0.0025);
   }
 });
 function underPointer(e) {
-  return pick(
-    (e.clientX / innerWidth) * 2 - 1,
-    1 - (e.clientY / innerHeight) * 2,
-  );
+  return pick((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
 }
 canvas.onpointerdown = (e) => {
-  if (e.button < 0 || e.button > 2 || $("menu").open) return;
+  if (phase !== "walk" || e.button < 0 || e.button > 2 || $("menu").open) return;
   const touch = e.pointerType === "touch" || e.pointerType === "pen";
   if (!touch && !locked() && !dragLook) {
     if (phase === "walk" && e.button === 0) mouseLook();
@@ -451,7 +508,7 @@ canvas.onpointerdown = (e) => {
   if (locked()) repeatedAction = { action, next: performance.now() + 390 };
 };
 canvas.onpointermove = (e) => {
-  if (!drag || drag.id !== e.pointerId) return;
+  if (phase !== "walk" || !drag || drag.id !== e.pointerId) return;
   const dx = e.clientX - drag.x,
     dy = e.clientY - drag.y;
   if (Math.hypot(dx, dy) > 5) drag.moved = true;
@@ -459,7 +516,7 @@ canvas.onpointermove = (e) => {
 };
 canvas.onpointerup = (e) => {
   repeatedAction = null;
-  if (!drag || drag.id !== e.pointerId) return;
+  if (phase !== "walk" || !drag || drag.id !== e.pointerId) return;
   if (!drag.moved) edit(underPointer(e), "place");
   drag = null;
 };
@@ -468,13 +525,9 @@ canvas.onpointercancel = () => {
 };
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onwheel = (e) => {
+  if (phase !== "walk" || $("menu").open) return;
   e.preventDefault();
-  select(
-    slots[
-      (slots.indexOf(selected) + Math.sign(e.deltaY) + slots.length) %
-        slots.length
-    ],
-  );
+  select(slots[(slots.indexOf(selected) + Math.sign(e.deltaY) + slots.length) % slots.length]);
 };
 $("place").onclick = () => edit(pick(), "place");
 $("remove").onclick = () => edit(pick(), "mine");
@@ -482,9 +535,50 @@ $("jump").onclick = jump;
 onkeydown = (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.repeat && !keys.has(e.code)) return;
+  if ($("menu").open) {
+    const active = $("menu").dataset.view;
+    if (
+      !e.repeat &&
+      ((e.code === "KeyE" && active === "workshop") ||
+        (["KeyM", "KeyQ"].includes(e.code) && active === "words"))
+    )
+      $("menu").close();
+    return;
+  }
+  if (phase !== "walk") {
+    if (e.repeat) return;
+    if (e.code === "Escape") {
+      leaveActivity();
+      return;
+    }
+    if (e.code === "KeyL") {
+      if (phase === "build") $("buildOptions").querySelector(".soundBtn")?.click();
+      else if (currentClip) play(currentClip, true);
+    }
+    if (e.code === "KeyH" && !$("hint").hidden) showClue();
+    if (/^Digit[1-9]$/.test(e.code)) {
+      const opts =
+        phase === "build"
+          ? $("buildOptions").querySelectorAll(".wordBrick")
+          : $("stones").querySelectorAll("button");
+      opts[Number(e.code.slice(-1)) - 1]?.click();
+    }
+    if (
+      (e.code === "Space" || e.code === "Enter") &&
+      phase !== "build" &&
+      !$("next").hidden &&
+      document.activeElement === document.body
+    ) {
+      e.preventDefault();
+      $("next").click();
+    }
+    return;
+  }
+  if (!e.repeat && e.code === "KeyH" && hunt) return hintHunt();
   if (!e.repeat && e.code === "KeyE") return menu("workshop");
   if (!e.repeat && e.code === "KeyQ") return menu("words");
-  if ($("menu").open) return;
+  if (!e.repeat && e.code === "KeyM") return menu("words", "map");
+  if (!e.repeat && e.code === "KeyL") return play((wildlifeWord ?? lessons[level]).id, true);
   if (e.code === "Escape") return releaseControls();
   keys.add(e.code);
   if (e.code === "Space") {
@@ -539,10 +633,7 @@ for (let i = 0; i < 30; i++) {
     clouds.add(puff);
   }
 }
-const orb = new T.Mesh(
-  cube,
-  new T.MeshBasicMaterial({ color: 0xfff2ae, fog: false }),
-);
+const orb = new T.Mesh(cube, new T.MeshBasicMaterial({ color: 0xfff2ae, fog: false }));
 orb.scale.set(7, 7, 1);
 scene.add(orb);
 const daytime = [0xc6e7f3, 0x428de5, 0xfffeef].map((c) => new T.Color(c));
@@ -563,9 +654,7 @@ function daylight(time) {
   );
   sky.position.copy(pos);
   clouds.position.set(pos.x + Math.sin(time * 0.024) * 12, 0, pos.z);
-  orb.position
-    .copy(pos)
-    .add(new T.Vector3(Math.cos(angle) * 34, Math.abs(day) * 30, -56));
+  orb.position.copy(pos).add(new T.Vector3(Math.cos(angle) * 34, Math.abs(day) * 30, -56));
   orb.material.color.set(day >= 0 ? 0xfff2ae : 0xe1f5ff);
   scene.fog.color.copy(skyColors[0]);
   updateLights();
@@ -588,10 +677,7 @@ function decorate() {
   plantCenter = id;
   let count = 0;
   function sprig(x, y, z, w, h, d, color) {
-    plants.setMatrixAt(
-      count,
-      new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z),
-    );
+    plants.setMatrixAt(count, new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z));
     plants.setColorAt(count++, new T.Color(color));
   }
   for (let x = cx * 8 - 25; x <= cx * 8 + 32; x++)
@@ -655,13 +741,11 @@ function sheep(x, z) {
     shadow.position.y = h - animal.position.y + 0.012;
     animal.rotation.y = (x < 0 ? -0.87 : -2.18) + Math.sin(time * 0.63) * 0.42;
     legs.forEach(
-      (leg, i) =>
-        (leg.rotation.z =
-          (i === 1 || i === 2 ? 1 : -1) * Math.sin(time * 4) * 0.21),
+      (leg, i) => (leg.rotation.z = (i === 1 || i === 2 ? 1 : -1) * Math.sin(time * 4) * 0.21),
     );
   };
 }
-const animals = [sheep(-3.1, 2.7), sheep(5.2, 1.4), sheep(-20, -8)];
+const animals = [makeWildlife(), sheep(-3.1, 2.7), sheep(5.2, 1.4), sheep(-20, -8)];
 const debris = Array.from({ length: 12 }, () => {
   const piece = box(0, 0, 0, 0.1, 0.1, 0.1, 0xffffff);
   piece.visible = false;
@@ -701,9 +785,7 @@ hands.add(arm);
 box(0.03, -0.26, 0.07, 0.23, 0.46, 0.23, 0x267276, arm);
 box(0.03, -0.102, 0.07, 0.24, 0.055, 0.24, 0xffc45e, arm);
 box(0.03, -0.027, 0.07, 0.234, 0.115, 0.234, 0xcf8851, arm);
-const tileMats = tiles.map(
-  (tile) => new T.MeshLambertMaterial({ map: mapFor(tile) }),
-);
+const tileMats = tiles.map((tile) => new T.MeshLambertMaterial({ map: mapFor(tile) }));
 const handBlocks = materials.map((_, type) =>
   faces.map(({ n }) => tileMats[faceType(type, n[1] ? 1 : 0)]),
 );
@@ -725,11 +807,7 @@ function drawHand(time, dt, moving) {
     -0.375 + 0.018 * bob + 0.105 * swingArc,
     -1 - 0.16 * swingArc,
   );
-  arm.rotation.set(
-    0.09 - 0.6 * swingArc,
-    0.01 - 0.2 * swingArc,
-    0.04 + 0.03 * bob,
-  );
+  arm.rotation.set(0.09 - 0.6 * swingArc, 0.01 - 0.2 * swingArc, 0.04 + 0.03 * bob);
   renderer.clearDepth();
   renderer.render(hands, handCam);
 }
@@ -745,13 +823,20 @@ const clock = new T.Clock();
 function frame() {
   const dt = Math.min(0.06, clock.getDelta()),
     time = clock.elapsedTime;
-  const moving = !$("menu").open && movePlayer(dt);
+  const moving = phase === "walk" && !$("menu").open && movePlayer(dt);
+  const oldChunk = lastChunk;
   stream();
+  if (oldChunk !== lastChunk) refreshSigns();
   decorate();
   daylight(time);
+  sails.visible =
+    sails.position.distanceToSquared(pos) < 51 ** 2 &&
+    cell(mill.x, mill.y + 7, mill.z + 3) === LOG;
+  if (sails.visible) sails.rotation.z = 0.48 + (gentleMotion.matches ? 0 : time * 0.27);
   particles(dt);
   for (const animate of animals) animate(time);
-  if (!$("menu").open) updateSigns(time);
+  if (!$("menu").open && phase === "walk") updateSigns(time);
+  else marker.visible = false;
   aimed = $("aim").hidden ? null : pick();
   tutorial.update(aimed);
   outline.visible = !!aimed && aimed.type !== WATER;
@@ -761,10 +846,65 @@ function frame() {
     repeatedAction.next = performance.now() + 250;
   }
   renderer.clear();
-  renderer.render(scene, camera);
-  drawHand(time, dt, moving);
+  if (project) {
+    renderer.render(scene, projectFrame(time));
+  } else {
+    renderer.render(scene, camera);
+    if (phase === "walk") drawHand(time, dt, moving);
+  }
   requestAnimationFrame(frame);
 }
-home();
+// A walk can resume where it ended. An interrupted lesson instead resumes
+// on its approach, and edits from an older save can never bury the player.
+function rememberSpot() {
+  const location =
+    phase === "walk" && !hunt && standing && !flying
+      ? [...pos.toArray(), camera.rotation.y, camera.rotation.x, lessons[level].id]
+      : null;
+  try {
+    localStorage.setItem(positionKey, JSON.stringify(location));
+  } catch {}
+}
+function restoreSpot(i) {
+  if (!Array.isArray(lastPosition) || lastPosition[5] !== lessons[i].id) return false;
+  const [x, y, z, yaw, pitch] = lastPosition;
+  if (
+    ![x, y, z, yaw, pitch].every(Number.isFinite) ||
+    Math.max(Math.abs(x), Math.abs(z)) > 1000000 ||
+    y < bottom ||
+    y > maxHeight + 3
+  )
+    return false;
+  pos.set(x, y, z);
+  const feet = y - eyeHeight;
+  if (!isSolid(cell(Math.floor(x), Math.round(feet) - 1, Math.floor(z)))) return false;
+  const player = body();
+  if (signBoxes.some((b) => b.intersectsBox(player))) return false;
+  for (let a = Math.floor(player.min.x); a <= Math.floor(player.max.x); a++)
+    for (let b = Math.floor(player.min.y); b <= Math.floor(player.max.y); b++)
+      for (let c = Math.floor(player.min.z); c <= Math.floor(player.max.z); c++)
+        if (isSolid(cell(a, b, c))) return false;
+  refreshSigns();
+  navigate(i);
+  look(yaw, pitch);
+  return true;
+}
+window.addEventListener("pagehide", rememberSpot);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) rememberSpot();
+});
+const resumeWord = wordById.get(state?.target);
+const resumeLevel =
+  resumeWord && (!completed.has(resumeWord.id) || lastPosition?.[5] === resumeWord.id)
+    ? resumeWord.number
+    : nextLesson(-1);
+if (!restoreSpot(resumeLevel)) {
+  if (
+    (resumeLevel > 0 || checkpoints[lessons[resumeLevel].id]) &&
+    (read("alef.tutorial.v1", false) || completed.size || Object.keys(checkpoints).length)
+  )
+    navigate(resumeLevel, true);
+  else home();
+}
 tutorial.init();
 frame();

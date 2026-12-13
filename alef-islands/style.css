@@ -7,6 +7,11 @@
   --gold: #ffdb7c;
   --wood: #50362c;
   --slot: clamp(44px, 4.6vw, 67px);
+  --cream: #fff1ce;
+  --muted: #e0c39b;
+  --aqua: #81e1c1;
+  --green: #14655b;
+  --display: "Pixelify", ui-monospace, monospace;
   --edge: 20px;
 }
 body {
@@ -15,7 +20,7 @@ body {
   color: #fff8dd;
   background: #96d6ef;
   font:
-    650 15px "Avenir Next",
+    700 15px "Nunito",
     system-ui,
     sans-serif;
   overscroll-behavior: none;
@@ -35,7 +40,7 @@ button {
     inset 0 -4px #210c0b59;
   border: 2px solid var(--ink);
   border-radius: 4px;
-  touch-action: none;
+  touch-action: manipulation;
 }
 button:hover,
 button:focus-visible {
@@ -175,7 +180,6 @@ nav button,
 #aim:after {
   inset: 8px 0;
 }
-#lesson,
 dialog {
   background: linear-gradient(#473328f7, #2f2421fa);
   box-shadow:
@@ -185,40 +189,6 @@ dialog {
   border-radius: 6px;
   text-align: center;
   padding: 18px;
-}
-#lesson {
-  top: calc(var(--edge) + 85px);
-  left: var(--edge);
-  width: 265px;
-}
-#practice {
-  font-size: 32px;
-  margin: 6px 0;
-}
-#stones {
-  display: flex;
-  gap: 7px;
-  justify-content: center;
-  margin-top: 10px;
-}
-#stones button,
-#next {
-  background: #ffda82;
-  color: #3a2818;
-}
-#stones button {
-  font:
-    700 27px Vazirmatn,
-    Tahoma,
-    sans-serif;
-  width: 60px;
-  height: 58px;
-  padding: 2px;
-}
-#answer {
-  font-size: 13px;
-  color: #ffda82;
-  margin-top: 6px;
 }
 footer {
   bottom: var(--edge);
@@ -346,13 +316,13 @@ dialog {
   width: min(440px, 96vw);
   max-height: 92dvh;
   overscroll-behavior: contain;
+  scrollbar-color: #b58d58 #3b281e;
 }
 dialog::backdrop {
   background: #151d2457;
 }
 .title,
 .recipe,
-#destinations button,
 .modes {
   display: flex;
   align-items: center;
@@ -394,8 +364,7 @@ dd {
   margin: 0;
   text-align: right;
 }
-.recipe,
-#destinations button {
+.recipe {
   width: 100%;
   margin-top: 6px;
   text-align: left;
@@ -410,9 +379,6 @@ dd {
 .recipe small {
   font: 500 13px system-ui;
   letter-spacing: 0;
-}
-#destinations b {
-  font-size: 24px;
 }
 #pad,
 #actions {
@@ -502,20 +468,6 @@ dd {
     width: 22px;
     height: 22px;
   }
-  #lesson {
-    top: 70px;
-    width: 205px;
-    padding: 10px;
-    font-size: 13px;
-  }
-  #practice {
-    font-size: 23px;
-    margin: 2px;
-  }
-  #stones button {
-    height: 45px;
-    font-size: 23px;
-  }
   #feedback {
     max-width: 86vw;
     white-space: normal;
@@ -523,10 +475,6 @@ dd {
   }
 }
 @media (max-height: 530px) {
-  #lesson {
-    max-height: calc(100dvh - 148px);
-    overflow: auto;
-  }
   #pad,
   #actions {
     bottom: 12px;
@@ -538,12 +486,7 @@ dd {
     display: none;
   }
 }
-@media (max-width: 370px) {
-  #bookArt,
-  #heading span {
-    display: none;
-  }
-}
+
 [hidden] {
   display: none !important;
 }
@@ -561,16 +504,6 @@ dd {
   }
   #heading #bearing {
     font-size: 14px;
-  }
-}
-@media (max-width: 420px) {
-  #heading #bearing {
-    display: none;
-  }
-}
-@media (max-width: 380px) {
-  #heading span {
-    display: none;
   }
 }
 #view.ready {
@@ -661,19 +594,6 @@ dd {
   color: #3a2818;
   width: 100%;
   margin-top: 12px;
-}
-#lesson.guided #stage::before {
-  content: "Tutorial · ";
-  text-transform: uppercase;
-}
-#lesson:not(.spelling) #spellTip {
-  display: none;
-}
-#spellTip {
-  font-size: 14px;
-  text-align: center;
-  color: var(--gold);
-  margin: 0 0 10px;
 }
 @media (pointer: coarse), (max-width: 850px) {
   #tour {
