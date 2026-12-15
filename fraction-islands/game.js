@@ -56,7 +56,7 @@ function save() {
       JSON.stringify({ current: current.id, typed, sound, progress }),
     );
   } catch {
-    if (!storageNotice) toast("مرورگرت جا برای ذخیره نداره. فعلاً می‌تونی به بازی ادامه بدی.");
+    if (!storageNotice) toast("می‌تونی بازی کنی، ولی پیشرفتت توی این مرورگر ذخیره نمی‌شه.");
     storageNotice = true;
   }
 }

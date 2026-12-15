@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Fraction Islands browser checks</title>
+  <p id="result" role="status">Running browser checks…</p>
+  <iframe title="Phone viewport" width="360" height="674"></iframe>
+  <script type="module">
+    import { islands, questions } from "../fraction-islands/math.js";
+
+    const frame = document.querySelector("iframe");
+    const result = document.getElementById("result");
+    const check = (ok, message) => {
+      if (!ok) throw new Error(message);
+    };
+
+    // Only the test frame rejects storage. Leave the player's real saves untouched.
+    async function run() {
+      const url = new URL("../fraction-islands/", location.href);
+      const html = await (await fetch(url)).text();
+      const loaded = new Promise((resolve) => (frame.onload = resolve));
+      frame.srcdoc = html.replace(
+        "<head>",
+        `<head><base href="${url.href}">
+        <script>
+          Object.defineProperty(window, "localStorage", {
+            get() { throw new DOMException("No storage", "SecurityError"); }
+          });
+        <\/script>`,
+      );
+      await loaded;
+      const doc = frame.contentDocument;
+      await doc.fonts.ready;
+      const get = (id) => doc.getElementById(id);
+      const tap = (button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        const target = doc.elementFromPoint(x + width / 2, y + height / 2);
+        check(button.contains(target), `Blocked button: ${button.id || button.className}`);
+        button.click();
+      };
+
+      tap(get("prev"));
+      check(!get("notice").hidden, "Expected a warning when saving fails");
+      tap(get("start"));
+      for (const q of questions(islands.find((island) => island.id === "snow"))) {
+        tap(get("choices").children[q.choices.indexOf(q.answer)]);
+        tap(get("next"));
+      }
+      check(!get("reward").hidden, "Could not finish the island");
+      check(get("total").textContent === "۶ از ۶۰", "Wrong star count");
+    }
+
+    run().then(
+      () => (result.textContent = "Passed. All six problems were playable without storage."),
+      (error) => {
+        result.textContent = "Failed. " + error.message;
+        throw error;
+      },
+    );
+  </script>
+</html>

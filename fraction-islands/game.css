@@ -735,13 +735,16 @@ header > * {
   direction: ltr;
 }
 #notice {
-  position: fixed;
-  bottom: 6%;
+  position: absolute;
+  top: 5%;
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
   max-width: 90%;
   padding: 8px 16px;
+  pointer-events: none;
+  text-align: center;
+  font-size: 14px;
   z-index: 3;
 }
 .level {
