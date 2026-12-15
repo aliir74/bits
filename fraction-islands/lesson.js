@@ -71,9 +71,12 @@ export function problem(q) {
 
 // Separate bars represent whole units. The subdividing lines make it
 // possible to count the pieces before looking at the symbolic solution.
-function strips([n, d], color) {
+function strips([n, d], color, divisions = d) {
   const row = el("div", "strips");
   row.dir = "ltr";
+  // Wrap whole units before the dividing lines obscure the shaded parts.
+  // Keep the simplified diagram at the same scale as the original.
+  row.style.setProperty("--unit-width", 4 + 3 * divisions + "px");
   row.setAttribute("role", "img");
   row.setAttribute("aria-label", digits(n) + " تکهٔ رنگی، هر واحد " + digits(d) + " تکه");
   for (let offset = 0; offset < n; offset += d) {
@@ -117,7 +120,7 @@ export function explain(q, full) {
       show(r, "÷", f, "=", r / f);
       show(d, "÷", f, "=", d / f);
       show(number(a), "=", number(answer));
-      steps.push(strips(answer, "#47ceb0"));
+      steps.push(strips(answer, "#47ceb0", d));
     }
   } else if (op === "convert") {
     steps.push(strips(a, "#63bbf1"));

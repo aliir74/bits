@@ -218,13 +218,16 @@ export function questions(island, seed = 0) {
 }
 
 function readDigits(value) {
-  const latin = value.trim().replace(/[۰-۹٠-٩]/g, (s) => s.charCodeAt(0) & 15);
+  const latin = value.replace(/[۰-۹٠-٩]/g, (s) => s.charCodeAt(0) & 15);
   return /^\d{1,4}$/.test(latin) ? Number(latin) : NaN;
 }
 
 // Return a useful explanation for an equivalent answer in the wrong form.
 // All other operations accept any equivalent fraction, mixed or whole.
 export function checkFields(q, whole, top, bottom) {
+  whole = whole.trim();
+  top = top.trim();
+  bottom = bottom.trim();
   const w = whole ? readDigits(whole) : 0;
   const n = top ? readDigits(top) : 0;
   const d = bottom ? readDigits(bottom) : 1;

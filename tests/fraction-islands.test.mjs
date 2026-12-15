@@ -58,6 +58,15 @@ for (const island of islands) {
     }
   });
 }
+test("pasted whitespace counts as an empty field, never a zero", () => {
+  const fraction = questions(islands[0])[0];
+  const whole = questions(islands[4])[0];
+  assert.equal(checkFields(fraction, " ", " ۳", "۴ "), "correct");
+  assert.equal(checkFields(whole, "۲", " ", " "), "correct");
+  assert.notEqual(checkFields(fraction, " ", " ", " "), "correct");
+  assert.notEqual(checkFields(fraction, " ", "۳", " "), "correct");
+});
+
 test("reject zero, incomplete, nonsensical and non-simplified answers", () => {
   const q = questions(islands[0])[0];
   for (const args of [

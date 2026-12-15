@@ -230,6 +230,20 @@ function start() {
   if (invitation !== null) {
     const seed = invitation;
     if (run().count > 0 && run().count < steps) {
+      const menu = $("menu");
+      menu.returnValue = "";
+      menu.addEventListener(
+        "close",
+        () => {
+          if (menu.returnValue === "replace") return newRound(seed);
+          // Dismissing the invitation also restores the player's own input mode.
+          clearInvitation();
+          typed = saved?.typed === true;
+          if (menu.returnValue === "resume") start();
+          else lobby();
+        },
+        { once: true },
+      );
       dialog(
         "چالش تازه",
         el(
@@ -237,10 +251,8 @@ function start() {
           "",
           "اگه این چالش رو شروع کنی، دور نیمه‌کارهٔ این مرحله رو از دست می‌دی. ستاره‌هات می‌مونن.",
         ),
-        choose("شروع چالش", "primary", () => {
-          $("menu").close();
-          newRound(seed);
-        }),
+        choose("ادامهٔ بازی خودم", "primary", () => menu.close("resume")),
+        choose("شروع چالش تازه", "flat", () => menu.close("replace")),
       );
       return;
     }

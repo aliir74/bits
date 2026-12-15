@@ -13,31 +13,46 @@
       if (!ok) throw new Error(message);
     };
 
-    // Only the test frame rejects storage. Leave the player's real saves untouched.
-    async function run() {
+    // A fresh frame owns the challenge URL and fake storage. Nobody's actual
+    // progress is read or modified. Use the real markup, styles and scripts.
+    async function loadGame() {
       const url = new URL("../fraction-islands/", location.href);
       const html = await (await fetch(url)).text();
-      const loaded = new Promise((resolve) => (frame.onload = resolve));
-      frame.srcdoc = html.replace(
-        "<head>",
-        `<head><base href="${url.href}">
-        <script>
-          Object.defineProperty(window, "localStorage", {
-            get() { throw new DOMException("No storage", "SecurityError"); }
-          });
-        <\/script>`,
-      );
-      await loaded;
-      const doc = frame.contentDocument;
-      await doc.fonts.ready;
-      const get = (id) => doc.getElementById(id);
-      const tap = (button) => {
-        const { x, y, width, height } = button.getBoundingClientRect();
-        const target = doc.elementFromPoint(x + width / 2, y + height / 2);
-        check(button.contains(target), `Blocked button: ${button.id || button.className}`);
-        button.click();
-      };
-
+      const saved = { typed: false, progress: { cabin: { count: 5, seed: 4, best: 5 } } };
+      const blocked = !location.search;
+      const storage = new Map([["fractions.islands.v1", JSON.stringify(saved)]]);
+      Object.defineProperty(window, "localStorage", {
+        get() {
+          if (blocked) throw new DOMException("No storage", "SecurityError");
+          return { getItem: storage.get.bind(storage), setItem: storage.set.bind(storage) };
+        },
+      });
+      document.open();
+      document.write(html.replace("<head>", `<head><base href="${url.href}">`));
+      document.close();
+    }
+    async function openGame(query) {
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("The game did not start")), 10000);
+        frame.onload = () => {
+          if (frame.contentDocument.querySelector("#start svg")) {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        frame.src = location.pathname + query;
+      });
+      await frame.contentDocument.fonts.ready;
+    }
+    const get = (id) => frame.contentDocument.getElementById(id);
+    function tap(button) {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      const target = frame.contentDocument.elementFromPoint(x + width / 2, y + height / 2);
+      check(button.contains(target), `Blocked button: ${button.id || button.className}`);
+      button.click();
+    }
+    async function run() {
+      await openGame("");
       tap(get("prev"));
       check(!get("notice").hidden, "Expected a warning when saving fails");
       tap(get("start"));
@@ -47,14 +62,29 @@
       }
       check(!get("reward").hidden, "Could not finish the island");
       check(get("total").textContent === "۶ از ۶۰", "Wrong star count");
+
+      await openGame("?island=cabin&seed=42&mode=write");
+      tap(get("start"));
+      check(get("menu").open, "Expected an unfinished round warning");
+      const closed = new Promise((resolve) => get("menu").addEventListener("close", resolve));
+      tap(get("close"));
+      await closed;
+      tap(get("start"));
+      check(!get("play").hidden && !get("choices").hidden, "Could not resume the original mode");
+      check(get("meter").textContent.includes("۶ از ۶"), "Round did not resume at question six");
+      tap(get("hint"));
+      const bars = get("content").querySelectorAll(".strips span");
+      check(bars.length === 4 && bars[0].clientWidth > 90, "90 lines hide the shading");
     }
 
-    run().then(
-      () => (result.textContent = "Passed. All six problems were playable without storage."),
-      (error) => {
-        result.textContent = "Failed. " + error.message;
-        throw error;
-      },
-    );
+    if (window === window.top) {
+      run().then(
+        () => (result.textContent = "Passed. Storage, shared rounds and fraction strips work."),
+        (error) => {
+          result.textContent = "Failed. " + error.message;
+          throw error;
+        },
+      );
+    } else await loadGame();
   </script>
 </html>

@@ -702,25 +702,26 @@ header > * {
   border-radius: 10px;
   margin-block: 5px 12px;
 }
-#content .primary {
+#content .primary,
+#content .flat {
   min-height: 48px;
   width: 100%;
   margin-top: 10px;
 }
 .strips {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--unit-width)), 1fr));
   gap: 4px;
   margin-block: 12px;
 }
 .strips span {
-  flex: 1;
   height: 32px;
   border: 2px solid #245e7e;
   border-radius: 5px;
   background: repeating-linear-gradient(
       to right,
-      transparent 0 calc(var(--step) - 1px),
-      #245e7e calc(var(--step) - 1px) var(--step)
+      transparent 0 calc(var(--step) - min(1px, var(--step) / 3)),
+      #245e7e calc(var(--step) - min(1px, var(--step) / 3)) var(--step)
     ),
     linear-gradient(to right, var(--color) var(--fill), white var(--fill));
 }

@@ -26,7 +26,7 @@ Progress stays in the current browser, separate from Alef Islands. A challenge l
 
 Serve the repo root over HTTP for local play. Run `node --test tests/fraction-islands.test.mjs` with Node 22.7 or newer to check the course, generated rounds and answer validation.
 
-Open `/tests/fraction-islands.browser.html` on the local server to check that the game stays playable on a phone when browser storage is unavailable.
+Open `/tests/fraction-islands.browser.html` on the local server to check phone controls without storage, resuming after declining a challenge, and diagrams with large denominators.
 
 ## Add a new bit
 
