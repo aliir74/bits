@@ -18,6 +18,14 @@ bits/
     └── index.html
 ```
 
+## Fraction Islands
+
+[Fraction Islands](https://bits.aliirani.com/fraction-islands/) is a Persian math game. Each of ten islands has six problems. Pick an answer or type it using Persian, Arabic or Latin digits. A correct answer adds a piece to the island.
+
+Progress stays in the current browser, separate from Alef Islands. A challenge link contains only the island, the question seed and the answer mode. The game reuses the copy of Three.js and Vazirmatn in `alef-islands/vendor/`.
+
+Serve the repo root over HTTP for local play. Run `node --test tests/fraction-islands.test.mjs` with Node 22.7 or newer to check the course, generated rounds and answer validation.
+
 ## Add a new bit
 
 1. Create `<slug>/index.html` with your page.
