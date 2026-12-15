@@ -1577,6 +1577,47 @@ h3 {
   color: var(--cream);
 }
 
+#fractions {
+  position: fixed;
+  top: calc(var(--edge) + 105px);
+  left: var(--edge);
+}
+#words .fractionLink {
+  margin-top: 12px;
+  justify-content: center;
+}
+.fractionLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #214674;
+  box-shadow: inset 0 3px #ffffff38, inset 0 -4px #210c0b59;
+  color: var(--cream);
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  font-weight: 850;
+  text-decoration: none;
+}
+.fractionLink span {
+  font: 900 22px Nunito, sans-serif;
+  color: var(--gold);
+}
+.fractionLink:is(:hover, :focus-visible) {
+  outline: 2px solid var(--gold);
+}
+:is(.building, .learning) #fractions,
+:is(#tour, #journeyTip, #huntBar):not([hidden]) ~ #fractions {
+  display: none;
+}
+@media (max-width: 850px), (pointer: coarse) {
+  #fractions {
+    top: 82px;
+  }
+}
+
 #huntBar {
   position: fixed;
   display: flex;
