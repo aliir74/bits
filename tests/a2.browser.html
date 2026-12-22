@@ -116,6 +116,16 @@
     key('4')
     tap('#furnish')
     await checkPanel()
+    // A choice that changes other furniture but leaves the veneer alone
+    // must preserve the two independent door positions.
+    tap('#dismiss')
+    tap('[data-door="right"]')
+    tap('#furnish')
+    tap('#options button', 1)
+    check(pressed('[data-door="right"]') && !pressed('[data-door="left"]'), 'Furniture change moved doors')
+    tap('[data-key="finish"]')
+    tap('#options button', 2)
+    check(!pressed('[data-door="right"]'), 'New veneer should be visible on the closed doors')
     check(gl.getError() === gl.NO_ERROR && !gl.isContextLost(), 'WebGL error')
   }
   run().then(() => {

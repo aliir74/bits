@@ -40,8 +40,9 @@ export function controls(state, { go, reset, apply, animate }) {
     )
   }
   function choose(key, index) {
+    const previousFinish = state.finish
     selectDesign(state, key, index)
-    if (state.room === 3 && (state.left || state.right)) {
+    if (state.room === 3 && state.finish !== previousFinish && (state.left || state.right)) {
       // Show the selected veneer on the front of the doors.
       state.left = state.right = 0
       paint()
