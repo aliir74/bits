@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { decodeGeometry, unpack } from '../a2/archive.js'
+import { decodeGeometry, loadTextures, unpack } from '../a2/archive.js'
 import {
   catalog,
   categories,
@@ -30,6 +30,31 @@ const renderDesign = furniture(scene, config, tex)
 const closet = createWardrobe({ scene, common, tex, config })
 const meshes = (tag) => scene.children.filter((m) => m.userData.tag === tag)
 const shown = (tag) => meshes(tag).length > 0 && meshes(tag).every((m) => m.visible)
+
+test('Loaded images reach WebGL even if the browser defers explicit decoding', async (t) => {
+  const original = globalThis.Image
+  t.after(() => {
+    if (original === undefined) delete globalThis.Image
+    else globalThis.Image = original
+  })
+  const renderer = { capabilities: { getMaxAnisotropy: () => 1 } }
+  let broken = false
+  globalThis.Image = class {
+    set src(url) {
+      assert.match(url, /^blob:/)
+      queueMicrotask(() => broken ? this.onerror?.() : this.onload?.())
+    }
+    decode() {
+      throw new Error('Explicit decoding deferred')
+    }
+  }
+  const sample = { sky: textures.sky }
+  const loaded = await loadTextures(sample, [], renderer)
+  assert.ok(loaded.sky.image instanceof globalThis.Image)
+  assert.equal(loaded.sky.version, 1)
+  broken = true
+  await assert.rejects(loadTextures(sample, [], renderer), /texture/i)
+})
 
 test('The archive has complete, contiguous draw ranges and all referenced textures', () => {
   assert.throws(() => unpack(archive.subarray(0, -1)))

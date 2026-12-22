@@ -94,7 +94,7 @@ export async function decodeGeometry(data, config) {
   return mesh
 }
 
-async function loadTextures(files, materials, renderer) {
+export async function loadTextures(files, materials, renderer) {
   const maps = new Set(['light0', 'light1', 'alt0', 'alt1'])
   const raw = new Set(maps)
   for (const mat of materials) {
@@ -108,9 +108,15 @@ async function loadTextures(files, materials, renderer) {
       const image = new Image()
       const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }))
       try {
-        image.src = url
-        await image.decode()
+        // WebGL can upload a loaded image directly. Waiting for every decode()
+        // promise can stall when the browser defers work on detached images.
+        await new Promise((resolve, reject) => {
+          image.onload = () => resolve()
+          image.onerror = () => reject(new Error('A room texture could not be loaded. Please retry.'))
+          image.src = url
+        })
       } finally {
+        image.onload = image.onerror = null
         URL.revokeObjectURL(url)
       }
       const t = new T.Texture(image)
