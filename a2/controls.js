@@ -1,4 +1,4 @@
-import { translate, shareLink, tips, persianCatalog } from './language.js'
+import { translate, shareLink, persianCatalog } from './language.js'
 import { catalog as englishCatalog, categories, selection, selectDesign, switchDoors, lookHash } from './furniture.js'
 
 const $ = (q) => document.querySelector(q)
@@ -19,11 +19,10 @@ export function controls(state, { go, reset, apply, animate, projection }) {
   const rooms = [...document.querySelectorAll('nav button')]
   const doors = [...document.querySelectorAll('[data-door]')]
   const studio = $('#studio')
-  const hint = $('#help')
+  const markers = $('#markers')
   let lang = document.documentElement.lang
   let catalog = lang === 'fa' ? persianCatalog : englishCatalog
   const t = (en, fa) => lang === 'fa' ? fa : en
-  const touch = matchMedia('(pointer: coarse)')
   let category = 'collection'
   let message
   function notice(text) {
@@ -32,21 +31,6 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     box.classList.add('show')
     clearTimeout(message)
     message = setTimeout(() => box.classList.remove('show'), 1700)
-  }
-  function hideHelp() {
-    hint.hidden = true
-    $('#guide').setAttribute('aria-expanded', 'false')
-  }
-  function showHelp() {
-    hint.hidden = false
-    $('#guide').setAttribute('aria-expanded', 'true')
-  }
-  function explain() {
-    const tip = tips[lang][state.room]
-    $('#help strong').textContent = touch.matches ? tip.replace('Click', 'Tap') : tip
-    $('#help small').textContent = touch.matches
-      ? t('Drag to look around · Use the joystick to walk', 'برای دیدن اطراف صفحه را بکشید و با دایره حرکت کنید.')
-      : t('Drag to look around · Walk with WASD or arrow keys', 'برای دیدن اطراف صفحه را بکشید و با کلیدهای جهت‌دار حرکت کنید.')
   }
   function paintChoices() {
     const selected = selection(state, category)
@@ -68,7 +52,6 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     apply()
     paintChoices()
     notice(catalog[key][index + 1] + ' · ' + catalog[key][0])
-    hideHelp()
   }
   function showGroup(key) {
     category = key
@@ -88,7 +71,6 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     studio.hidden = !open
     $('#furnish').setAttribute('aria-expanded', String(open))
     if (!open) return
-    hideHelp()
     $('#categories').replaceChildren(
       ...categories[state.room].map((key) => {
         const el = button(catalog[key][0], () => showGroup(key))
@@ -104,7 +86,6 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     rooms.forEach((b, i) => b.setAttribute('aria-pressed', String(room === i)))
     document.body.dataset.view = room
     if ($('h1').textContent !== rooms[room].textContent) $('h1').textContent = rooms[room].textContent
-    explain()
     $('#wide').hidden = room === 3
     toggle($('#wide'), state.wide, t('Wide angle', 'دید باز'))
     $('#doors').hidden = room !== 3
@@ -128,7 +109,6 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     )
   }
   function change(key) {
-    hideHelp()
     if (key === 'curtains') key = state.room >= 2 ? 'drapeBed' : 'drapeLiving'
     if (['left', 'right', 'both'].includes(key)) {
       switchDoors(state, key)
@@ -143,7 +123,6 @@ export function controls(state, { go, reset, apply, animate, projection }) {
   }
   function jump(i) {
     go(i)
-    showHelp()
     setPanel(false)
   }
   function handleTap(tag) {
@@ -153,8 +132,8 @@ export function controls(state, { go, reset, apply, animate, projection }) {
   }
   $('#guide').onclick = () => {
     setPanel(false)
-    if (hint.hidden) showHelp()
-    else hideHelp()
+    markers.hidden = !markers.hidden
+    $('#guide').setAttribute('aria-pressed', String(!markers.hidden))
   }
   $('#language').onclick = () => {
     lang = t('fa', 'en')
@@ -164,8 +143,7 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     if (url.protocol !== 'file:') history.replaceState(null, '', url)
     $('#notice').classList.remove('show')
     paint()
-    if (studio.hidden) showHelp()
-    else {
+    if (!studio.hidden) {
       const active = category
       setPanel(true)
       showGroup(active)
@@ -174,7 +152,6 @@ export function controls(state, { go, reset, apply, animate, projection }) {
   rooms.forEach((b, i) => (b.onclick = () => jump(i)))
   doors.forEach((el) => (el.onclick = () => change(el.dataset.door)))
   $('#wide').onclick = () => {
-    hideHelp()
     state.wide = 1 - state.wide
     paint()
     projection()
@@ -214,5 +191,5 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     else if (key === 'o' && state.room === 3) change('both')
   }
   paint()
-  return { paint, change, shortcut, hideHelp, handleTap, setPanel, notice }
+  return { paint, change, shortcut, handleTap, setPanel, notice }
 }

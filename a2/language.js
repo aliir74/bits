@@ -28,17 +28,6 @@ export const rooms = {
   fa: ['نشیمن', 'آشپزخانه', 'اتاق خواب', 'کمد'],
 }
 
-export const tips = {
-  en: ['Click the sofa, tables or artwork to change them.',
-    'Click the stools or cabinet doors to change them.',
-    'Click the bed to change the bedding.',
-    'Click a closet door to open or close it.'],
-  fa: ['برای تغییر مبل، میز یا تابلو، روی آن بزنید.',
-    'برای تغییر صندلی یا درِ کابینت، روی آن بزنید.',
-    'برای تغییر روتختی، روی تخت بزنید.',
-    'برای باز و بسته کردن درِ کمد، روی آن بزنید.'],
-}
-
 export function translate(lang) {
   const fa = lang === 'fa'
   const pick = (en, persian) => fa ? persian : en
@@ -58,7 +47,6 @@ export function translate(lang) {
     ['#furnish span', 'Furnish', 'چیدمان'], ['#copy span', 'Copy look', 'کپی پیوند'],
     ['#reset span', 'Reset all', 'حالت اولیه'], ['[data-door="left"]', 'Left', 'چپ'],
     ['[data-door="right"]', 'Right', 'راست'], ['#language', 'فارسی', 'English'],
-    ['#guide', '?', '؟'],
   ]) el(selector).textContent = pick(en, persian)
   el('#language').lang = fa ? 'en' : 'fa'
   for (const [selector, en, persian] of [
@@ -68,7 +56,7 @@ export function translate(lang) {
     ['#doors', 'Closet doors', 'درهای کمد'], ['nav', 'Views', 'بخش‌های خانه'],
     ['#studio', 'Furnish the apartment', 'چیدمان خانه'], ['#dismiss', 'Close furnishing panel', 'بستن چیدمان'],
     ['#categories', 'What to change', 'انتخاب وسیله'], ['#options', 'Choose a design', 'انتخاب طرح'],
-    ['#guide', 'How to explore', 'راهنمای بازدید'],
+    ['#guide', 'Furniture markers', 'نشانه‌های وسایل'],
   ]) el(selector).setAttribute('aria-label', pick(en, persian))
   el('#guide').title = el('#guide').getAttribute('aria-label')
   document.querySelectorAll('nav button').forEach((node, i) => node.textContent = rooms[lang][i])

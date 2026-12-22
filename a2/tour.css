@@ -222,7 +222,7 @@ button[aria-pressed='true']:where(nav *, #categories *, #doors *),
   src: url('./vendor/vazirmatn-arabic.woff2') format('woff2');
   font-display: swap;
 }
-:lang(fa):is(body, button, h1, h2, .mark, #help, #guide) {
+:lang(fa):is(body, button, h1, h2, .mark, #guide) {
   font-family: Vazirmatn, system-ui, sans-serif;
   letter-spacing: normal;
 }
@@ -239,20 +239,7 @@ button[aria-pressed='true']:where(nav *, #categories *, #doors *),
 }
 .assist button { min-height: 40px; padding: 0 14px; }
 #guide { font-size: 17px; min-width: 40px; padding: 0; }
-#guide[aria-expanded="true"] { color: var(--ink); background: var(--paper); }
-#help {
-  width: max-content;
-  max-width: min(92vw, 430px);
-  text-align: center;
-  border-radius: 18px;
-  background: #211f1be0;
-  color: white;
-  padding: 11px 19px;
-  line-height: 1.55;
-  backdrop-filter: blur(15px);
-}
-#help strong { display: block; font-size: 14px; font-weight: 600; }
-#help small { display: block; color: #e8decb; font-size: 12px; }
+#guide[aria-pressed="true"] { color: var(--ink); background: var(--paper); }
 #pad {
   left: var(--left);
   bottom: var(--bottom);
@@ -694,8 +681,6 @@ body[data-ready] #loading {
 }
 
 @media (max-width: 780px) and (orientation: portrait), (max-width: 780px) and (height > 610px) {
-  #help { margin-bottom: 96px; max-width: 88vw; padding: 10px 14px; }
-  #help small { font-size: 11px; }
   .mark { letter-spacing: 1px; }
   h1 { font-size: 23px; }
   header { max-width: calc(91vw - 185px); }
@@ -707,9 +692,48 @@ body[data-ready] #loading {
   h1 { font-size: 19px; }
   #categories button { padding: 0 6px; }
 }
-@media (orientation: landscape) and (max-height: 490px) {
-  #help { max-width: 56vw; padding: 6px 10px; }
-  #help small { display: none; }
-  #help strong { font-size: 12px; }
-  body[data-view="3"] #help { max-width: 48vw; }
+#markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#viewer:has(#studio:not([hidden])) #markers { visibility: hidden; }
+#markers button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  pointer-events: auto;
+  background: transparent;
+}
+#markers button::before {
+  content: '';
+  width: 23px;
+  height: 23px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  background:
+    linear-gradient(white,white) center/11px 2px no-repeat,
+    linear-gradient(white,white) center/2px 11px no-repeat,
+    #231f19a8;
+  box-shadow: 0 0 0 5px #fff3, 0 2px 7px #0005;
+}
+#markers button::after {
+  content: attr(aria-label);
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  padding: 6px 11px;
+  background: #211f1bf2;
+  color: white;
+  font-size: 13px;
+  line-height: 1.6;
+  border-radius: 12px;
+}
+#markers button:focus-visible::after { display: block; }
+@media (hover:hover) {
+  #markers button:hover::after { display: block; }
+  #markers button:hover::before { background-color: #211f1b; }
 }

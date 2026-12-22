@@ -49,12 +49,13 @@
 <main id="viewer" aria-label="Interactive apartment" inert>
   <canvas id="view" aria-label="Drag to look around. Use WASD, arrow keys or the joystick to walk." tabindex="0"></canvas>
   <div id="shade"></div>
+  <div id="markers"></div>
   <header>
     <div class="mark">A2 &nbsp; / &nbsp; THE COURTYARD</div>
     <h1 aria-live="polite">Living room</h1>
     <div class="assist glass">
       <button id="language" lang="fa">فارسی</button>
-      <button id="guide" aria-controls="help" aria-expanded="true">?</button>
+      <button id="guide" aria-controls="markers" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/> </svg></button>
     </div>
   </header>
 
@@ -67,7 +68,6 @@
   <div id="pad" aria-label="Drag to walk"><i></i></div>
 
   <div id="center">
-    <div id="help"><strong></strong><small></small></div>
     <div id="doors" class="glass" role="group" aria-label="Closet doors" hidden>
       <button data-door="left">Left</button>
       <button data-door="both">Open both</button>

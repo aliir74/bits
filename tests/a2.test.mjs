@@ -212,7 +212,7 @@ test('Wide expands the camera on phones and desktops and survives sharing', asyn
 })
 
 test('Language links preserve room and camera settings, including explicit English', async () => {
-  const { languageFor, shareLink, rooms, persianCatalog, tips } = await import('../a2/language.js')
+  const { languageFor, shareLink, rooms, persianCatalog } = await import('../a2/language.js')
   assert.equal(languageFor('', 'fa-IR'), 'fa')
   assert.equal(languageFor('?lang=en', 'fa'), 'en')
   assert.equal(languageFor('?lang=invalid', 'en'), 'en')
@@ -222,7 +222,42 @@ test('Language links preserve room and camera settings, including explicit Engli
     assert.equal(languageFor(url.search, 'de'), lang)
     assert.deepEqual(readLook(url.hash), state)
     assert.equal(rooms[lang].length, views.length)
-    assert.equal(tips[lang].length, views.length)
   }
   for (const key of Object.keys(catalog)) assert.equal(persianCatalog[key].length, catalog[key].length)
+})
+
+test('Furniture markers land on the same objects that direct taps select', async () => {
+  const T = await import('../a2/vendor/three.js')
+  const { candidates } = await import('../a2/markers.js')
+  const { createPicker, wideFov } = await import('../a2/navigation.js')
+  const camera = new T.PerspectiveCamera(59, 1, 0.018, 70)
+  const pick = createPicker(T, scene, camera, defaults)
+  for (const [w, h] of [[960, 600], [390, 844]]) {
+    for (const [i, [x, z, yaw, narrow]] of views.entries()) {
+      const a = w / h
+      camera.position.set(x, 1.366, z)
+      camera.rotation.set(i === 3 ? .026 : -.026, a < .85 ? narrow : yaw, 0, 'YXZ')
+      camera.aspect = a
+      const normal = i === 3 ? Math.max(88, Math.min(118, 2 * Math.atan(.84 / a) * 180 / Math.PI))
+        : a < 1 ? 80 : Math.max(51, Math.min(66, 93 / a))
+      for (const fov of i === 3 ? [normal] : [normal, wideFov(a, normal)]) {
+        camera.fov = fov
+        camera.updateProjectionMatrix()
+        camera.projectionMatrix.elements[9] = i === 3 ? -.02 : -.178
+        camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
+        camera.updateMatrixWorld()
+        for (let j = 0; j < 3; j++) {
+          renderDesign({ ...defaults, stools: j, tables: j, sofa: j })
+          closet.update(0, 0)
+          scene.updateMatrixWorld()
+          const labels = candidates(scene, camera, w, h)
+            .filter(({ key, points }) => points.some(p => pick(p.x, p.y, w, h) === key))
+            .map(c => c.key)
+          const required = [['sofa','art','tables'], a < 1 ? ['kitchen'] : ['kitchen','stools'], ['bedding'], ['left','right']]
+          for (const key of required[i]) assert.ok(labels.includes(key), [key, w, i, j, fov].join(' '))
+          if (i === 1) assert.ok(!labels.includes('bedding'), 'A wall obscures the bed')
+        }
+      }
+    }
+  }
 })

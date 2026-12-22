@@ -4,8 +4,9 @@ import { loadApartment } from './archive.js'
 import { createRoom } from './material.js'
 import { createWardrobe } from './wardrobe.js'
 import { defaults, readLook, furniture } from './furniture.js'
+import { createMarkers } from './markers.js'
 import { controls } from './controls.js'
-import { views, makeCollision, roomAt, wideFov } from './navigation.js'
+import { createPicker, views, makeCollision, roomAt, wideFov } from './navigation.js'
 
 const $ = (q) => document.querySelector(q)
 const initialLanguage = languageFor(location.search, navigator.language)
@@ -54,12 +55,16 @@ async function run() {
   const motions = new Map()
   const keys = new Set()
   const pad = { x: 0, z: 0 }
+  let dragging = false
   let yaw = 0,
     pitch = 0,
     lastFrame = 0,
     requested = false,
     reflect = true
   const ui = controls(state, { go, reset, apply, animate, projection })
+
+  const objectAt = createPicker(T, scene, camera, current)
+  const placeMarkers = createMarkers(scene, camera, objectAt, ui.handleTap)
 
   // Schedule work only when the visitor moves, a setting changes or an
   // animation is active. Rebuild the reflection probes at rest.
@@ -187,55 +192,10 @@ async function run() {
       reflect = false
     }
     renderer.render(scene, camera)
+    placeMarkers(now, moving || motions.size || dragging)
     if (moving || motions.size) invalidate()
   }
 
-  // Picking uses the same visible furnishings as the renderer. The moving
-  // curtain fabric lives in the vertex shader, so intersect its track too.
-  const ray = new T.Raycaster()
-  function objectAt(x, y) {
-    ray.setFromCamera({ x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 }, camera)
-    const hit = ray.intersectObjects(
-      scene.children.filter(
-        (m) => m.visible && (m.geometry?.attributes.lux || m.name.startsWith('wardrobe-liner')),
-      ),
-      false,
-    )[0]
-    const { direction: d, origin: o } = ray.ray
-    if (d.z < 0) {
-      const t = (-2.632 - o.z) / d.z
-      const X = o.x + t * d.x,
-        Y = o.y + t * d.y
-      if (t > 0 && t < (hit?.distance ?? Infinity) + 0.085 && Y > 0 && Y < 2.83) {
-        if (X >= -4.56 && X < 0.31 && current.drapeLiving > 0.55) return 'drapeLiving'
-        if (X >= 1.59 && X < 4.69 && current.drapeBed > 0.55) return 'drapeBed'
-      }
-    }
-    if (!hit) return null
-    const { object, point: p } = hit
-    const tag = object.userData.tag || object.name
-    if (/^(drape|sheer)/.test(tag)) return +tag.at(-1) < 2 ? 'drapeLiving' : 'drapeBed'
-    if (/^(closet|wardrobe-liner)[0-3]$/.test(tag)) return +tag.at(-1) < 2 ? 'right' : 'left'
-    if (tag === 'switch' || tag === 'bedSwitch') return 'lamps'
-    if (
-      object.userData.emits ||
-      (p.x < -3.62 && p.x > -4.6 && p.y > 1.34 && p.z > 1.41 && p.z < 2.34) ||
-      (Math.abs(p.x + 0.857) < 0.185 && p.y > 1.96 && p.z > -1.88 && p.z < -0.5) ||
-      (p.x > 4.17 &&
-        p.x < 4.56 &&
-        p.y > 0.7 &&
-        p.y < 1.72 &&
-        (Math.abs(p.z - 1.042) < 0.17 || Math.abs(p.z + 1.834) < 0.17))
-    )
-      return 'lamps'
-    if (tag === 'reading' || tag.startsWith('sofa')) return 'sofa'
-    if (tag.startsWith('tables')) return 'tables'
-    if (tag.startsWith('stools')) return 'stools'
-    if (tag.startsWith('bed')) return 'bedding'
-    if (tag === 'print') return 'art'
-    if (tag === 'kitchen' && p.x > 0.7) return 'kitchen'
-    return null
-  }
   function stopPad() {
     pad.x = pad.z = 0
     $('#pad i').style.transform = ''
@@ -253,7 +213,6 @@ async function run() {
       startX = x = e.clientX
       startY = y = e.clientY
       dragged = false
-      ui.hideHelp()
     }
     target.onpointermove = (e) => {
       if (id !== e.pointerId) return
@@ -261,7 +220,7 @@ async function run() {
         b = e.clientY - y
       if (target === canvas) {
         if (!dragged && Math.hypot(e.clientX - startX, e.clientY - startY) < 5) return
-        dragged = true
+        dragging = dragged = true
         yaw -= a * 0.0044
         pitch = Math.max(-1.23, Math.min(1.4, pitch - b * 0.0044))
         x = e.clientX
@@ -279,11 +238,13 @@ async function run() {
       if (target === canvas && !dragged && Math.hypot(e.clientX - startX, e.clientY - startY) < 6) {
         ui.handleTap(objectAt(e.clientX, e.clientY))
       }
+      if (target === canvas) { dragging = false; invalidate() }
       id = undefined
       if (target !== canvas) stopPad()
     }
     target.onlostpointercapture = target.onpointercancel = (e) => {
       if (id !== e.pointerId) return
+      if (target === canvas) { dragging = false; invalidate() }
       id = undefined
       if (target !== canvas) stopPad()
     }
@@ -295,7 +256,6 @@ async function run() {
     const k = e.key.toLowerCase()
     if (/^arrow(up|left|down|right)$|^[wasd]$/.test(k)) {
       e.preventDefault()
-      ui.hideHelp()
       keys.add(k)
       invalidate()
     } else if (!e.repeat) ui.shortcut(k)
