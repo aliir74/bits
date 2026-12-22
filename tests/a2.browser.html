@@ -20,12 +20,26 @@
       await pause(50)
     }
   }
-  function tap(selector, i) {
-    const button = get(selector, i)
+  function checkTarget(button) {
     const { x, y, width, height } = button.getBoundingClientRect()
     const target = frame.contentDocument.elementFromPoint(x + width / 2, y + height / 2)
-    check(width && height && button.contains(target), 'Blocked control ' + selector + ' ' + (i ?? 0))
+    const label = button.id || button.textContent
+    check(width && height && button.contains(target), 'Blocked ' + label + ' at ' + frame.width + '×' + frame.height)
+  }
+  function tap(selector, i) {
+    const button = get(selector, i)
+    checkTarget(button)
     button.click()
+  }
+  async function checkPanel() {
+    for (const [width, height] of [[568, 320], [760, 550], [768, 1024], [870, 640], [1024, 768]]) {
+      frame.width = width
+      frame.height = height
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      for (const button of frame.contentDocument.querySelectorAll('button')) {
+        if (button.getClientRects().length) checkTarget(button)
+      }
+    }
   }
   async function run() {
     await waitFor(() => get('body')?.dataset.ready && !get('#loading'), 'The scene did not start')
@@ -89,6 +103,10 @@
     tap('#furnish')
     tap('[data-key="sofa"]')
     check(get('#options [aria-pressed="true"]').textContent === 'Channel', 'Wrong sofa restored')
+    await checkPanel()
+    key('4')
+    tap('#furnish')
+    await checkPanel()
     check(gl.getError() === gl.NO_ERROR && !gl.isContextLost(), 'WebGL error')
   }
   run().then(() => {
