@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>A2 browser checks</title>
+<p id="result" role="status">Checking the apartment…</p>
+<iframe title="Walkthrough under test" width="390" height="844" src="../a2/?lang=en"></iframe>
+<script type="module">
+  const result = document.querySelector('#result')
+  const frame = document.querySelector('iframe')
+  const win = frame.contentWindow
+  const get = (selector, i = 0) => frame.contentDocument.querySelectorAll(selector)[i]
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+  const check = (ok, detail) => { if (!ok) throw new Error(detail) }
+  const pressed = selector => get(selector).getAttribute('aria-pressed') === 'true'
+  const key = (key, type = 'keydown') => win.dispatchEvent(new win.KeyboardEvent(type, { key }))
+  async function waitFor(condition, message) {
+    const deadline = performance.now() + 30000
+    while (!condition()) {
+      check(performance.now() < deadline, message)
+      await pause(50)
+    }
+  }
+  function checkTarget(button) {
+    const { x, y, width, height } = button.getBoundingClientRect()
+    const target = frame.contentDocument.elementFromPoint(x + width / 2, y + height / 2)
+    const label = button.id || button.textContent
+    check(width && height && button.contains(target), 'Blocked ' + label + ' at ' + frame.width + '×' + frame.height)
+  }
+  function tap(selector, i) {
+    const button = get(selector, i)
+    checkTarget(button)
+    button.click()
+  }
+  async function checkPanel() {
+    for (const [width, height] of [[568, 320], [760, 550], [768, 1024], [870, 640], [1024, 768]]) {
+      frame.width = width
+      frame.height = height
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      for (const button of frame.contentDocument.querySelectorAll('button')) {
+        if (button.getClientRects().length) checkTarget(button)
+      }
+    }
+  }
+  async function run() {
+    await waitFor(() => get('body')?.dataset.ready && !get('#loading'), 'The scene did not start')
+    tap('#language')
+    check(get('html').dir === 'rtl' && get('h1').textContent === 'نشیمن', 'Persian switch failed after loading')
+    check(get('[data-item=sofa]').getAttribute('aria-label').includes('مبل'), 'Missing Persian interaction tip')
+    tap('#guide')
+    check(get('#markers').hidden, 'Help did not close')
+    tap('#guide')
+    check(!get('#markers').hidden, 'Help did not reopen')
+    tap('#language')
+    check(get('html').dir === 'ltr' && get('h1').textContent === 'Living room', 'English switch failed')
+    tap('[data-item=sofa]')
+    check(get('#notice').textContent.includes('Crescent'), 'Sofa marker did not switch the design')
+    tap('[data-item=sofa]')
+    tap('[data-item=sofa]')
+    const canvas = get('canvas')
+    const gl = canvas.getContext('webgl2')
+    const small = document.createElement('canvas')
+    small.width = 72
+    small.height = 48
+    const sample = () => {
+      small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height)
+      return small.toDataURL()
+    }
+    // Capture only the link produced by this frame, never the system clipboard.
+    let copied
+    Object.defineProperty(win.navigator, 'clipboard', {
+      configurable: true, value: { writeText: async url => { copied = new URL(url) } }
+    })
+    const initial = sample()
+    key('w')
+    await pause(300)
+    check(initial !== sample(), 'Walking did not change the view')
+    // The browser may swallow W's keyup while Command is held.
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Meta', metaKey: true }))
+    key('Meta', 'keyup')
+    const stopped = sample()
+    await pause(240)
+    check(stopped === sample(), 'Walking continued after a Command shortcut')
+    key('1')
+    tap('#furnish')
+    tap('#options button', 1)
+    tap('[data-key="sofa"]')
+    tap('#options button', 2)
+    tap('#dismiss')
+    tap('#lamps')
+    tap('#light')
+    tap('#curtains')
+    tap('nav button', 1)
+    check(pressed('#curtains'), 'Kitchen must share the living room windows')
+    tap('nav button', 2)
+    check(!pressed('#curtains'), 'Bedroom curtains must be separate')
+    tap('nav button', 3)
+    tap('[data-door="left"]')
+    tap('#furnish')
+    // A page with URLSearchParams but no size getter must still copy every choice.
+    win.URLSearchParams = class extends win.URLSearchParams {
+      get size() { return undefined }
+    }
+    tap('#copy')
+    await waitFor(() => copied, 'No look was copied')
+    check(copied.origin + copied.pathname === 'https://bits.aliirani.com/a2/', 'Wrong share URL')
+    const params = new URLSearchParams(copied.hash.slice(1))
+    for (const [k, v] of Object.entries({room:3, dusk:1, lamps:0, drapeLiving:1, left:1, sofa:2,
+      tables:1, art:1, stools:1, kitchen:1, bedding:1, finish:1})) {
+      check(params.get(k) === String(v), 'Incorrect shared choice ' + k)
+    }
+    check(!params.has('right') && !params.has('drapeBed'), 'The untouched controls changed')
+    tap('#reset')
+    check(!pressed('#light') && pressed('#lamps') && !pressed('#curtains'), 'Reset failed')
+    win.location.hash = copied.hash
+    await waitFor(() => get('body').dataset.view === '3', 'The shared room did not open')
+    check(pressed('[data-door="left"]') && !pressed('[data-door="right"]'), 'Wrong door restored')
+    check(pressed('#light') && !pressed('#lamps') && !pressed('#curtains'), 'Wrong lighting restored')
+    tap('[data-door="both"]')
+    await pause(1150)
+    const open = sample()
+    key('o')
+    await pause(1100)
+    check(open !== sample() && !pressed('[data-door="left"]'), 'Doors did not close')
+    key('1')
+    tap('#furnish')
+    tap('[data-key="sofa"]')
+    check(get('#options [aria-pressed="true"]').textContent === 'Channel', 'Wrong sofa restored')
+    await checkPanel()
+    key('4')
+    tap('#furnish')
+    await checkPanel()
+    // A choice that changes other furniture but leaves the veneer alone
+    // must preserve the two independent door positions.
+    tap('#dismiss')
+    tap('[data-door="right"]')
+    tap('#furnish')
+    tap('#options button', 1)
+    check(pressed('[data-door="right"]') && !pressed('[data-door="left"]'), 'Furniture change moved doors')
+    tap('[data-key="finish"]')
+    tap('#options button', 2)
+    check(!pressed('[data-door="right"]'), 'New veneer should be visible on the closed doors')
+    check(gl.getError() === gl.NO_ERROR && !gl.isContextLost(), 'WebGL error')
+  }
+  run().then(() => {
+    result.textContent = 'Passed movement, room controls, mixed furniture, sharing, reset and door motion'
+    document.body.dataset.result = 'passed'
+  }).catch(err => {
+    result.textContent = err.message
+    document.body.dataset.result = 'failed'
+    console.error(err)
+  })
+</script>
+</html>
