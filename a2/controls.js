@@ -14,7 +14,7 @@ function toggle(el, active, label, symbol) {
   if (symbol) el.querySelector('use').setAttribute('href', '#' + symbol)
 }
 
-export function controls(state, { go, reset, apply, animate }) {
+export function controls(state, { go, reset, apply, animate, projection }) {
   const rooms = [...document.querySelectorAll('nav button')]
   const doors = [...document.querySelectorAll('[data-door]')]
   const studio = $('#studio')
@@ -88,6 +88,8 @@ export function controls(state, { go, reset, apply, animate }) {
     document.body.dataset.view = room
     if ($('h1').textContent !== rooms[room].textContent) $('h1').textContent = rooms[room].textContent
     hint.hidden = room === 3
+    $('#wide').hidden = room === 3
+    toggle($('#wide'), state.wide, 'Wide angle')
     $('#doors').hidden = room !== 3
     for (const el of doors) {
       const which = el.dataset.door
@@ -134,6 +136,13 @@ export function controls(state, { go, reset, apply, animate }) {
   }
   rooms.forEach((b, i) => (b.onclick = () => jump(i)))
   doors.forEach((el) => (el.onclick = () => change(el.dataset.door)))
+  $('#wide').onclick = () => {
+    hideHelp()
+    state.wide = 1 - state.wide
+    paint()
+    projection()
+    notice(state.wide ? 'Wide angle' : 'Standard view')
+  }
   $('#light').onclick = () => change('dusk')
   $('#lamps').onclick = () => change('lamps')
   $('#curtains').onclick = () => change('curtains')

@@ -4,7 +4,7 @@ import { createRoom } from './material.js'
 import { createWardrobe } from './wardrobe.js'
 import { defaults, readLook, furniture } from './furniture.js'
 import { controls } from './controls.js'
-import { views, makeCollision, roomAt } from './navigation.js'
+import { views, makeCollision, roomAt, wideFov } from './navigation.js'
 
 const $ = (q) => document.querySelector(q)
 const canvas = $('#view')
@@ -56,7 +56,7 @@ async function run() {
     lastFrame = 0,
     requested = false,
     reflect = true
-  const ui = controls(state, { go, reset, apply, animate })
+  const ui = controls(state, { go, reset, apply, animate, projection })
 
   // Schedule work only when the visitor moves, a setting changes or an
   // animation is active. Rebuild the reflection probes at rest.
@@ -118,6 +118,7 @@ async function run() {
       : a < 1
         ? 80
         : Math.max(51, Math.min(66, 93 / a))
+    if (state.wide && !close) camera.fov = wideFov(a, camera.fov)
     camera.updateProjectionMatrix()
     camera.projectionMatrix.elements[9] = close ? -0.02 : -0.178
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()

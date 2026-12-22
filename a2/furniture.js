@@ -16,9 +16,10 @@ export const categories = [
   ['collection', 'finish'],
 ]
 const choices = Object.keys(catalog).slice(1)
-const toggles = ['dusk', 'lamps', 'drapeLiving', 'drapeBed', 'left', 'right']
+const toggles = ['wide', 'dusk', 'lamps', 'drapeLiving', 'drapeBed', 'left', 'right']
 export const defaults = Object.freeze({
   room: 0,
+  wide: 0,
   dusk: 0,
   lamps: 1,
   drapeLiving: 0,

@@ -154,6 +154,7 @@ button:active {
   transform: scale(0.97);
 }
 button[aria-pressed='true']:where(nav *, #categories *, #doors *),
+#wide[aria-pressed='true'],
 #furnish[aria-expanded='true'] {
   background: var(--paper);
   color: var(--ink);

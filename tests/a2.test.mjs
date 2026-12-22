@@ -197,3 +197,16 @@ test('A table switch cannot leave the visitor stuck inside the replacement', () 
   assert.ok(collision.free(a, b, look))
   assert.ok(Math.hypot(a - x, b - z) < 0.35)
 })
+
+test('Wide expands the camera on phones and desktops and survives sharing', async () => {
+  const { wideFov } = await import('../a2/navigation.js')
+  for (const ratio of [4 / 3, 16 / 9]) {
+    const vertical = wideFov(ratio, 55)
+    const horizontal = (360 / Math.PI) * Math.atan(ratio * Math.tan(vertical * Math.PI / 360))
+    assert.ok(Math.abs(horizontal - 110) < 1e-6)
+  }
+  assert.equal(wideFov(0.5, 80), 110)
+  assert.ok(wideFov(3, 51) > 51)
+  assert.equal(readLook(lookHash({ ...defaults, wide: 1 })).wide, 1)
+  assert.equal(readLook('#wide=2').wide, 0)
+})

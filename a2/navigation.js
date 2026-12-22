@@ -1,5 +1,12 @@
 import { doorFootprints } from './wardrobe.js'
 
+// Three.js uses a vertical FOV. Target 110° on the longer axis, with
+// extra coverage when the default lens is already wide on panoramic displays.
+export function wideFov(aspect, normal) {
+  const target = (360 / Math.PI) * Math.atan(Math.tan(55 * Math.PI / 180) / Math.max(1, aspect))
+  return Math.max(normal + 8, target)
+}
+
 export const views = [
   [-0.245, 2.539, 0.845, 0.97],
   [-2.73, 1.82, -0.87, -0.82],
