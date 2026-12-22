@@ -50,7 +50,8 @@ export function lookHash(state) {
   for (const key of Object.keys(defaults)) {
     if (state[key] !== defaults[key]) params.set(key, state[key])
   }
-  return params.size ? '#' + params : ''
+  const query = params.toString()
+  return query ? '#' + query : ''
 }
 
 export function selection(state, key) {

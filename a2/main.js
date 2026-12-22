@@ -285,6 +285,8 @@ async function run() {
     }
   }
   function onKey(e) {
+    // A system shortcut can consume the keyup for a held walking key.
+    if (e.metaKey || e.key === 'Meta') keys.clear()
     if (e.altKey || e.metaKey || e.ctrlKey) return
     const k = e.key.toLowerCase()
     if (/^arrow(up|left|down|right)$|^[wasd]$/.test(k)) {
@@ -295,7 +297,10 @@ async function run() {
     } else if (!e.repeat) ui.shortcut(k)
   }
   window.addEventListener('keydown', onKey)
-  window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()))
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'Meta') keys.clear()
+    else keys.delete(e.key.toLowerCase())
+  })
   window.addEventListener('blur', stop)
   window.addEventListener('resize', resize)
   window.addEventListener('hashchange', () => {

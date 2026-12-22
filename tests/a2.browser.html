@@ -60,8 +60,13 @@
     const initial = sample()
     key('w')
     await pause(300)
-    key('w', 'keyup')
     check(initial !== sample(), 'Walking did not change the view')
+    // The browser may swallow W's keyup while Command is held.
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Meta', metaKey: true }))
+    key('Meta', 'keyup')
+    const stopped = sample()
+    await pause(240)
+    check(stopped === sample(), 'Walking continued after a Command shortcut')
     key('1')
     tap('#furnish')
     tap('#options button', 1)
@@ -78,6 +83,10 @@
     tap('nav button', 3)
     tap('[data-door="left"]')
     tap('#furnish')
+    // A page with URLSearchParams but no size getter must still copy every choice.
+    win.URLSearchParams = class extends win.URLSearchParams {
+      get size() { return undefined }
+    }
     tap('#copy')
     await waitFor(() => copied, 'No look was copied')
     check(copied.origin + copied.pathname === 'https://bits.aliirani.com/a2/', 'Wrong share URL')
