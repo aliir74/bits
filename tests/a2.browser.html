@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <title>A2 browser checks</title>
 <p id="result" role="status">Checking the apartment…</p>
-<iframe title="Walkthrough under test" width="390" height="844" src="../a2/"></iframe>
+<iframe title="Walkthrough under test" width="390" height="844" src="../a2/?lang=en"></iframe>
 <script type="module">
   const result = document.querySelector('#result')
   const frame = document.querySelector('iframe')
@@ -43,6 +43,15 @@
   }
   async function run() {
     await waitFor(() => get('body')?.dataset.ready && !get('#loading'), 'The scene did not start')
+    tap('#language')
+    check(get('html').dir === 'rtl' && get('h1').textContent === 'نشیمن', 'Persian switch failed after loading')
+    check(get('#help').textContent.includes('مبل'), 'Missing Persian interaction tip')
+    tap('#guide')
+    check(get('#help').hidden, 'Help did not close')
+    tap('#guide')
+    check(!get('#help').hidden, 'Help did not reopen')
+    tap('#language')
+    check(get('html').dir === 'ltr' && get('h1').textContent === 'Living room', 'English switch failed')
     const canvas = get('canvas')
     const gl = canvas.getContext('webgl2')
     const small = document.createElement('canvas')

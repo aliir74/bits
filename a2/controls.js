@@ -1,4 +1,5 @@
-import { catalog, categories, selection, selectDesign, switchDoors, lookHash } from './furniture.js'
+import { translate, shareLink, tips, persianCatalog } from './language.js'
+import { catalog as englishCatalog, categories, selection, selectDesign, switchDoors, lookHash } from './furniture.js'
 
 const $ = (q) => document.querySelector(q)
 const button = (label, action) => {
@@ -19,6 +20,10 @@ export function controls(state, { go, reset, apply, animate, projection }) {
   const doors = [...document.querySelectorAll('[data-door]')]
   const studio = $('#studio')
   const hint = $('#help')
+  let lang = document.documentElement.lang
+  let catalog = lang === 'fa' ? persianCatalog : englishCatalog
+  const t = (en, fa) => lang === 'fa' ? fa : en
+  const touch = matchMedia('(pointer: coarse)')
   let category = 'collection'
   let message
   function notice(text) {
@@ -29,7 +34,19 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     message = setTimeout(() => box.classList.remove('show'), 1700)
   }
   function hideHelp() {
-    hint.style.opacity = 0
+    hint.hidden = true
+    $('#guide').setAttribute('aria-expanded', 'false')
+  }
+  function showHelp() {
+    hint.hidden = false
+    $('#guide').setAttribute('aria-expanded', 'true')
+  }
+  function explain() {
+    const tip = tips[lang][state.room]
+    $('#help strong').textContent = touch.matches ? tip.replace('Click', 'Tap') : tip
+    $('#help small').textContent = touch.matches
+      ? t('Drag to look around · Use the joystick to walk', 'برای دیدن اطراف صفحه را بکشید و با دایره حرکت کنید.')
+      : t('Drag to look around · Walk with WASD or arrow keys', 'برای دیدن اطراف صفحه را بکشید و با کلیدهای جهت‌دار حرکت کنید.')
   }
   function paintChoices() {
     const selected = selection(state, category)
@@ -50,7 +67,7 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     }
     apply()
     paintChoices()
-    notice(catalog[key][index + 1] + (key === 'collection' ? ' · All rooms' : ' · ' + catalog[key][0]))
+    notice(catalog[key][index + 1] + ' · ' + catalog[key][0])
     hideHelp()
   }
   function showGroup(key) {
@@ -87,26 +104,26 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     rooms.forEach((b, i) => b.setAttribute('aria-pressed', String(room === i)))
     document.body.dataset.view = room
     if ($('h1').textContent !== rooms[room].textContent) $('h1').textContent = rooms[room].textContent
-    hint.hidden = room === 3
+    explain()
     $('#wide').hidden = room === 3
-    toggle($('#wide'), state.wide, 'Wide angle')
+    toggle($('#wide'), state.wide, t('Wide angle', 'دید باز'))
     $('#doors').hidden = room !== 3
     for (const el of doors) {
       const which = el.dataset.door
       const open = which === 'both' ? state.left && state.right : state[which]
       if (which === 'both') {
-        el.textContent = open ? 'Close both' : 'Open both'
-        el.setAttribute('aria-label', el.textContent + ' closet doors')
-      } else toggle(el, open, (open ? 'Close ' : 'Open ') + which + ' closet doors')
+        el.textContent = open ? t('Close both', 'بستن هر دو') : t('Open both', 'باز کردن هر دو')
+        el.setAttribute('aria-label', el.textContent + t(' closet doors', ' درِ کمد'))
+      } else toggle(el, open, t((open ? 'Close ' : 'Open ') + which + ' closet doors', (open ? 'بستن' : 'باز کردن') + ' درِ ' + el.textContent + ' کمد'))
     }
-    toggle($('#light'), dusk, dusk ? 'Switch to daylight' : 'Switch to dusk', dusk ? 'moon' : 'sun')
-    $('#light span').textContent = dusk ? 'Dusk' : 'Day'
-    toggle($('#lamps'), lamps, lamps ? 'Turn lights off' : 'Turn lights on', lamps ? 'bulb' : 'unlit')
+    toggle($('#light'), dusk, dusk ? t('Switch to daylight', 'نمایش روز') : t('Switch to dusk', 'نمایش غروب'), dusk ? 'moon' : 'sun')
+    $('#light span').textContent = dusk ? t('Dusk', 'غروب') : t('Day', 'روز')
+    toggle($('#lamps'), lamps, lamps ? t('Turn lights off', 'خاموش کردن چراغ‌ها') : t('Turn lights on', 'روشن کردن چراغ‌ها'), lamps ? 'bulb' : 'unlit')
     const zone = room >= 2 ? 'bedroom' : 'living room'
     toggle(
       $('#curtains'),
       drawn,
-      (drawn ? 'Open ' : 'Close ') + zone + ' curtains',
+      t((drawn ? 'Open ' : 'Close ') + zone + ' curtains', (drawn ? 'باز کردن' : 'کشیدن') + ' پرده‌های ' + (room >= 2 ? 'اتاق خواب' : 'نشیمن')),
       drawn ? 'drawn' : 'drapes',
     )
   }
@@ -117,22 +134,42 @@ export function controls(state, { go, reset, apply, animate, projection }) {
       switchDoors(state, key)
     } else {
       state[key] = 1 - state[key]
-      if (key === 'lamps') notice(state.lamps ? 'Lights on' : 'Lights off')
-      if (key === 'dusk') notice(state.dusk ? 'Dusk' : 'Daylight')
-      if (key.startsWith('drape')) notice(state[key] ? 'Curtains closed' : 'Curtains open')
+      if (key === 'lamps') notice(state.lamps ? t('Lights on', 'چراغ‌ها روشن شدند') : t('Lights off', 'چراغ‌ها خاموش شدند'))
+      if (key === 'dusk') notice(state.dusk ? t('Dusk', 'غروب') : t('Daylight', 'روز'))
+      if (key.startsWith('drape')) notice(state[key] ? t('Curtains closed', 'پرده‌ها بسته شدند') : t('Curtains open', 'پرده‌ها باز شدند'))
     }
     paint()
     animate()
   }
   function jump(i) {
     go(i)
-    hideHelp()
+    showHelp()
     setPanel(false)
   }
   function handleTap(tag) {
     if (!studio.hidden) return setPanel(false)
     if (catalog[tag]) choose(tag, (state[tag] + 1) % 3)
     else if (tag) change(tag)
+  }
+  $('#guide').onclick = () => {
+    setPanel(false)
+    if (hint.hidden) showHelp()
+    else hideHelp()
+  }
+  $('#language').onclick = () => {
+    lang = t('fa', 'en')
+    catalog = translate(lang)
+    const url = new URL(location.href)
+    url.searchParams.set('lang', lang)
+    if (url.protocol !== 'file:') history.replaceState(null, '', url)
+    $('#notice').classList.remove('show')
+    paint()
+    if (studio.hidden) showHelp()
+    else {
+      const active = category
+      setPanel(true)
+      showGroup(active)
+    }
   }
   rooms.forEach((b, i) => (b.onclick = () => jump(i)))
   doors.forEach((el) => (el.onclick = () => change(el.dataset.door)))
@@ -141,7 +178,7 @@ export function controls(state, { go, reset, apply, animate, projection }) {
     state.wide = 1 - state.wide
     paint()
     projection()
-    notice(state.wide ? 'Wide angle' : 'Standard view')
+    notice(state.wide ? t('Wide angle', 'دید باز') : t('Standard view', 'دید عادی'))
   }
   $('#light').onclick = () => change('dusk')
   $('#lamps').onclick = () => change('lamps')
@@ -154,17 +191,17 @@ export function controls(state, { go, reset, apply, animate, projection }) {
   $('#reset').onclick = () => {
     setPanel(false)
     reset()
-    notice('Original apartment restored')
+    notice(t('Original apartment restored', 'چیدمان به حالت اولیه برگشت'))
     $('#furnish').focus()
   }
   $('#copy').onclick = async () => {
     const origin = document.querySelector('link[rel=canonical]').href
-    const url = origin + lookHash(state)
+    const url = shareLink(origin, lang, lookHash(state))
     try {
       await navigator.clipboard.writeText(url)
-      notice('Link copied with this look')
+      notice(t('Link copied with this look', 'پیوند این چیدمان کپی شد'))
     } catch {
-      window.prompt('Copy your apartment link', url)
+      window.prompt(t('Copy your apartment link', 'پیوند خانه را کپی کنید'), url)
     }
   }
   function shortcut(key) {

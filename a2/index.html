@@ -52,6 +52,10 @@
   <header>
     <div class="mark">A2 &nbsp; / &nbsp; THE COURTYARD</div>
     <h1 aria-live="polite">Living room</h1>
+    <div class="assist glass">
+      <button id="language" lang="fa">فارسی</button>
+      <button id="guide" aria-controls="help" aria-expanded="true">?</button>
+    </div>
   </header>
 
   <div class="glass tools" role="group" aria-label="Room controls">
@@ -63,7 +67,7 @@
   <div id="pad" aria-label="Drag to walk"><i></i></div>
 
   <div id="center">
-    <div id="help">Drag to look &nbsp; · &nbsp; Walk with WASD, arrows or the joystick</div>
+    <div id="help"><strong></strong><small></small></div>
     <div id="doors" class="glass" role="group" aria-label="Closet doors" hidden>
       <button data-door="left">Left</button>
       <button data-door="both">Open both</button>
@@ -73,7 +77,7 @@
       <button>Living room</button><button>Kitchen</button><button>Bedroom</button><button>Closet</button>
     </nav>
   </div>
-  <button id="furnish" class="glass" aria-controls="studio" aria-expanded="false"><svg><use href="#sofa"/></svg>Furnish</button>
+  <button id="furnish" class="glass" aria-controls="studio" aria-expanded="false"><svg><use href="#sofa"/></svg><span>Furnish</span></button>
   <section id="studio" class="glass" aria-label="Furnish the apartment" hidden>
     <div class="bar">
       <h2>Furnish</h2>
@@ -82,8 +86,8 @@
     <div id="categories" role="group" aria-label="What to change"></div>
     <div id="options" role="group" aria-label="Choose a design"></div>
     <div class="foot">
-      <button id="reset"><svg><use href="#resetIcon"/></svg>Reset all</button>
-      <button id="copy"><svg><use href="#copyIcon"/></svg>Copy look</button>
+      <button id="reset"><svg><use href="#resetIcon"/></svg><span>Reset all</span></button>
+      <button id="copy"><svg><use href="#copyIcon"/></svg><span>Copy look</span></button>
     </div>
   </section>
   <div id="notice" role="status" aria-live="polite"></div>

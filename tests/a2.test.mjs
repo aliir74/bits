@@ -210,3 +210,19 @@ test('Wide expands the camera on phones and desktops and survives sharing', asyn
   assert.equal(readLook(lookHash({ ...defaults, wide: 1 })).wide, 1)
   assert.equal(readLook('#wide=2').wide, 0)
 })
+
+test('Language links preserve room and camera settings, including explicit English', async () => {
+  const { languageFor, shareLink, rooms, persianCatalog, tips } = await import('../a2/language.js')
+  assert.equal(languageFor('', 'fa-IR'), 'fa')
+  assert.equal(languageFor('?lang=en', 'fa'), 'en')
+  assert.equal(languageFor('?lang=invalid', 'en'), 'en')
+  const state = { ...defaults, room: 1, wide: 1, stools: 2 }
+  for (const lang of ['fa', 'en']) {
+    const url = new URL(shareLink('https://bits.aliirani.com/a2/', lang, lookHash(state)))
+    assert.equal(languageFor(url.search, 'de'), lang)
+    assert.deepEqual(readLook(url.hash), state)
+    assert.equal(rooms[lang].length, views.length)
+    assert.equal(tips[lang].length, views.length)
+  }
+  for (const key of Object.keys(catalog)) assert.equal(persianCatalog[key].length, catalog[key].length)
+})

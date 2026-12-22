@@ -1,3 +1,4 @@
+import { languageFor, translate } from './language.js'
 import * as T from './vendor/three.js'
 import { loadApartment } from './archive.js'
 import { createRoom } from './material.js'
@@ -7,6 +8,8 @@ import { controls } from './controls.js'
 import { views, makeCollision, roomAt, wideFov } from './navigation.js'
 
 const $ = (q) => document.querySelector(q)
+const initialLanguage = languageFor(location.search, navigator.language)
+translate(initialLanguage)
 const canvas = $('#view')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const state = readLook(location.hash)
@@ -16,7 +19,7 @@ const duration = { dusk: 740, lamps: 280, drapeLiving: 1540, drapeBed: 1340, lef
 
 function progress(fraction) {
   $('#progress').style.transform = 'scaleX(' + fraction + ')'
-  if (fraction > 0.88) $('#loadText').textContent = 'Lighting the rooms'
+  if (fraction > 0.88) $('#loadText').textContent = initialLanguage === 'fa' ? 'در حال نورپردازی' : 'Lighting the rooms'
 }
 
 async function run() {
@@ -333,7 +336,7 @@ async function run() {
 
 $('#retry').onclick = () => location.reload()
 run().catch((err) => {
-  $('#loadText').textContent = err.message || 'This browser could not load the apartment.'
+  $('#loadText').textContent = initialLanguage === 'fa' ? 'بارگذاری واحد ممکن نشد. اینترنت و پشتیبانی مرورگر از وب‌جی‌ال را بررسی کنید.' : err.message || 'This browser could not load the apartment.'
   $('.track').hidden = true
   $('#retry').hidden = false
   console.error(err)

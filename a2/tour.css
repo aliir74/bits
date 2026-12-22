@@ -217,16 +217,42 @@ button[aria-pressed='true']:where(nav *, #categories *, #doors *),
   background: #f5e6c51c;
   min-width: 103px;
 }
-#help {
-  font-size: 13px;
-  color: white;
-  white-space: nowrap;
-  text-shadow:
-    0 1px 4px #16120f,
-    0 1px 10px #16120f;
-  opacity: 0.96;
-  transition: opacity 0.3s;
+@font-face {
+  font-family: Vazirmatn;
+  src: url('./vendor/vazirmatn-arabic.woff2') format('woff2');
+  font-display: swap;
 }
+:lang(fa):is(body, button, h1, h2, .mark, #help, #guide) {
+  font-family: Vazirmatn, system-ui, sans-serif;
+  letter-spacing: normal;
+}
+:lang(fa):is(h1, h2) { line-height: 1.35; font-weight: 500; }
+:lang(fa).mark { font-size: 12px; }
+:lang(fa) #doors { direction: ltr; }
+:lang(fa) #doors button { direction: rtl; }
+.assist {
+  display: flex;
+  margin-top: 10px;
+  pointer-events: auto;
+  width: fit-content;
+  text-shadow: none;
+}
+.assist button { min-height: 40px; padding: 0 14px; }
+#guide { font-size: 17px; min-width: 40px; padding: 0; }
+#guide[aria-expanded="true"] { color: var(--ink); background: var(--paper); }
+#help {
+  width: max-content;
+  max-width: min(92vw, 430px);
+  text-align: center;
+  border-radius: 18px;
+  background: #211f1be0;
+  color: white;
+  padding: 11px 19px;
+  line-height: 1.55;
+  backdrop-filter: blur(15px);
+}
+#help strong { display: block; font-size: 14px; font-weight: 600; }
+#help small { display: block; color: #e8decb; font-size: 12px; }
 #pad {
   left: var(--left);
   bottom: var(--bottom);
@@ -495,9 +521,7 @@ body[data-ready] #loading {
     bottom: calc(var(--bottom) + 133px);
     max-height: calc(100dvh - 217px - var(--top) - var(--bottom));
   }
-  #help {
-    display: none;
-  }
+
   #center > .glass {
     padding: 4px;
   }
@@ -555,9 +579,7 @@ body[data-ready] #loading {
     max-height: calc(100dvh - 78px - var(--bottom));
     z-index: 3;
   }
-  #help {
-    display: none;
-  }
+
   #options b {
     height: 42px;
   }
@@ -669,4 +691,25 @@ body[data-ready] #loading {
   #options b {
     height: clamp(24px, 100dvh - 282px, 42px);
   }
+}
+
+@media (max-width: 780px) and (orientation: portrait), (max-width: 780px) and (height > 610px) {
+  #help { margin-bottom: 96px; max-width: 88vw; padding: 10px 14px; }
+  #help small { font-size: 11px; }
+  .mark { letter-spacing: 1px; }
+  h1 { font-size: 23px; }
+  header { max-width: calc(91vw - 185px); }
+  .assist button { padding: 0 10px; }
+  #notice { top: calc(var(--top) + 115px); width: max-content; }
+}
+@media (max-width: 360px) {
+  header .mark { display: none; }
+  h1 { font-size: 19px; }
+  #categories button { padding: 0 6px; }
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  #help { max-width: 56vw; padding: 6px 10px; }
+  #help small { display: none; }
+  #help strong { font-size: 12px; }
+  body[data-view="3"] #help { max-width: 48vw; }
 }
