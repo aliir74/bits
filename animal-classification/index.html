@@ -5966,9 +5966,12 @@
         // Validate each id chains from root through the taxonomy.
         /** @type {string[]} */
         const validated = [];
+        /** @type {Taxon | null} */
+        let parent = null;
         for (const id of ids) {
           const node = getNode(id);
-          if (!node) break;
+          if (!node || (parent && !parent.children?.includes(node))) break;
+          parent = node;
           validated.push(id);
         }
         return validated.length ? validated : null;
@@ -6064,16 +6067,12 @@
         // Compute wanted sequence of children: [level, connector, level, connector, ..., level|species]
         /** @type {({ type: "level", parentId: string, mainId: string | null, rank: string, rankFa: string, siblings: Taxon[], levelIndex: number } | { type: "connector" } | { type: "species", speciesId: string, node: Taxon })[]} */
         const wanted = [];
+        let siblings = TAXONOMY.children;
         for (let i = 0; i < currentPath.length; i++) {
           const id = currentPath[i];
           const node = getNode(id);
           if (!node) continue;
           const parentId = i === 0 ? "_root" : currentPath[i - 1];
-          const siblings =
-            i === 0
-              ? TAXONOMY.children
-              : /** @type {Taxon} */ (getNode(currentPath[i - 1])).children ||
-                [];
           wanted.push({
             type: "level",
             parentId,
@@ -6084,6 +6083,7 @@
             levelIndex: i,
           });
           wanted.push({ type: "connector" });
+          if (node.children) siblings = node.children;
         }
         const last = getNode(currentPath[currentPath.length - 1]);
         if (last && last.children && last.children.length) {

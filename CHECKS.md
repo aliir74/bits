@@ -7,7 +7,7 @@ Use Node 26 and install ShellCheck. Run `bash .github/check.sh` from the reposit
 | Prettier | HTML pages, JSON, workflow and check tooling |
 | ShellCheck | The check script |
 | oxlint, no warnings allowed | Inline scripts and check tooling |
-| `tsc --strict` with `checkJs`, 100% type coverage | Inline scripts, inline event handlers and check tooling |
+| `tsc --strict` with `checkJs`, 100% type coverage | Inline scripts and check tooling |
 | Package | The files Vercel publishes, copied to `.checks/site` |
 | Playwright on Chromium | That package, served with the `vercel.json` routing rules |
 | 100% statements, branches, functions and lines | Every inline script, including pages no test opens |
@@ -17,3 +17,5 @@ Use Node 26 and install ShellCheck. Run `bash .github/check.sh` from the reposit
 Coverage counts the inline scripts only. CSS, markup and the check tooling have no coverage gate. Types are JSDoc comments, and lookups of elements the page itself contains use a JSDoc cast.
 
 A new page is checked without setup. If it has a script, add `.github/checks/<slug>.spec.mjs` until coverage is 100%.
+
+Keep handlers in measured scripts. Extraction rejects HTML event attributes, duplicate scripts, unsupported external code and suppression directives. Vercel analytics are supplied by the host.

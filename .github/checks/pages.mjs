@@ -1,6 +1,7 @@
 // Shared helpers: find the tracked pages and read their inline scripts.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { parse } from "parse5";
 import { join } from "node:path";
 
 export const ROOT = join(import.meta.dirname, "../..");
@@ -31,21 +32,29 @@ export function readPage(page) {
  * @param {string} html
  */
 export function inlineScripts(html) {
-  return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .filter(([, attributes]) => !/\bsrc\s*=/i.test(attributes))
-    .map((match) => ({
-      code: match[2],
-      start: match.index + match[0].indexOf(">") + 1,
-    }));
-}
-
-/**
- * Inline event handlers such as onclick="next()".
- * @param {string} html
- */
-export function inlineHandlers(html) {
-  const markup = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "");
-  return [
-    ...markup.matchAll(/<([a-z][\w-]*)\b[^>]*?\son([a-z]+)\s*=\s*"([^"]*)"/gi),
-  ].map(([, tag, event, code]) => ({ tag, event, code }));
+  /** @type {{code:string,start:number}[]} */
+  const scripts = [];
+  /** @param {import("parse5").DefaultTreeAdapterMap["node"]} node */
+  function visit(node) {
+    if ("attrs" in node) {
+      if (node.attrs.some(({ name }) => /^on[a-z]/i.test(name)))
+        throw new Error("Move event handlers into a measured script");
+      if (node.tagName === "script") {
+        const src = node.attrs.find((a) => a.name === "src");
+        if (src) {
+          if (!/^\/_vercel\/(speed-)?insights\/script\.js$/.test(src.value))
+            throw new Error("External script outside coverage: " + src.value);
+        } else {
+          const start = node.sourceCodeLocation?.startTag?.endOffset;
+          const end = node.sourceCodeLocation?.endTag?.startOffset;
+          if (start === undefined || end === undefined)
+            throw new Error("Malformed script");
+          scripts.push({ start, code: html.slice(start, end) });
+        }
+      }
+    }
+    if ("childNodes" in node) node.childNodes.forEach(visit);
+  }
+  visit(parse(html, { sourceCodeLocationInfo: true }));
+  return scripts.sort((a, b) => a.start - b.start);
 }

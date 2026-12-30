@@ -2,17 +2,27 @@
 // Markup becomes blank space, so reported line and column numbers match the page.
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  inlineHandlers,
-  inlineScripts,
-  OUT,
-  readPage,
-  repoFiles,
-} from "./pages.mjs";
+import { inlineScripts, OUT, readPage, repoFiles } from "./pages.mjs";
 
 const BYPASS =
-  /@ts-(ignore|nocheck|expect-error)|(eslint|oxlint)-disable|(v8|c8|istanbul) ignore/;
-
+  /@ts-(ignore|nocheck|expect-error)|(eslint|oxlint)-disable|(v8|c8|istanbul|node:coverage)\s+(ignore|disable)|type-coverage:\s*ignore/i;
+for (const file of repoFiles(
+  "*.js",
+  "*.mjs",
+  "*.cjs",
+  "*.ts",
+  "*.tsx",
+  "*.jsx",
+  "*.mts",
+  "*.cts",
+)) {
+  if (!/^\.github\/checks\/[^/]+\.mjs$/.test(file))
+    throw new Error(file + " is outside the checked projects");
+  if (BYPASS.test(readPage(file)))
+    throw new Error(file + " switches a check off");
+}
+/** @type {Set<string>} */
+const sources = new Set();
 const dir = join(OUT, "inline");
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
@@ -26,11 +36,12 @@ for (const page of repoFiles("*.html")) {
   let code = "";
   let at = 0;
   for (const script of scripts) {
+    if (sources.has(script.code))
+      throw new Error(page + " duplicates a measured script");
+    sources.add(script.code);
     code += html.slice(at, script.start).replace(/[^\n]/g, " ") + script.code;
     at = script.start + script.code.length;
   }
-  for (const { tag, code: handler } of inlineHandlers(html))
-    code += `\nvoid (/** @this {HTMLElementTagNameMap["${tag}"]} */ function () { ${handler} });`;
   writeFileSync(join(dir, page.replaceAll("/", "__") + ".js"), code + "\n");
   written++;
 }

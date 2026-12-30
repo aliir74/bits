@@ -131,10 +131,20 @@ test("a link with only unknown names opens the lion", async ({ page }) => {
   await expect(page.locator(".crumb")).toHaveCount(9);
 });
 
-test("a link with ranks in the wrong order still renders", async ({ page }) => {
+test("an unrelated rank stops at the last valid parent", async ({ page }) => {
   await page.goto("/animal-classification/#/bacteria/plantae");
-  await expect(page.locator(".crumb")).toHaveCount(2);
-  await expect(page.locator(".level").nth(1).locator(".node")).toHaveCount(0);
+  await expect(page.locator(".crumb")).toHaveCount(1);
+  await expect(page.locator(".species-final .latin-full")).toHaveText(
+    "Bacteria",
+  );
+});
+
+test("a valid name from a different parent stops the path", async ({
+  page,
+}) => {
+  await page.goto("/animal-classification/#/eukarya/bacteria");
+  await expect(page.locator(".crumb")).toHaveCount(1);
+  await expect(node(page, "eukarya")).toHaveClass(/main/);
 });
 
 test("the main node moves when only the last rank changes", async ({

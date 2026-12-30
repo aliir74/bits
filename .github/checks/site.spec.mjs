@@ -66,7 +66,13 @@ test("routing adds the trailing slash and rejects unknown pages", async ({
 test("the package holds pages and leaves the check tooling out", () => {
   for (const file of pages)
     expect(existsSync(join(SITE, file)), file).toBe(true);
-  for (const file of [".github", "package.json", "CHECKS.md"])
+  for (const file of [
+    ".github",
+    "package.json",
+    "CHECKS.md",
+    "CLAUDE.md",
+    "README.md",
+  ])
     expect(existsSync(join(SITE, file)), file).toBe(false);
   expect(readPage("index.html")).toContain("<!doctype html>");
 });
