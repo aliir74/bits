@@ -29,7 +29,8 @@ No build step. Vercel serves files directly.
 
 1. Create `<slug>/index.html` (kebab-case slug).
 2. Add a `<li>` to the root `index.html` linking to `/<slug>/`. Keep the order most-recent-first.
-3. Commit and push — Vercel auto-deploys.
+3. Run `bash .github/check.sh`. A page with a script needs tests in `.github/checks/<slug>.spec.mjs` (see `CHECKS.md`).
+4. Commit and push — Vercel auto-deploys.
 
 ## Conventions
 

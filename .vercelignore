@@ -1,0 +1,8 @@
+# Check tooling stays out of the deployed site.
+/.checks
+/.github
+/CHECKS.md
+/node_modules
+/package.json
+/package-lock.json
+/.vercelignore

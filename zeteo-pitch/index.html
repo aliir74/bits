@@ -353,11 +353,9 @@
       .h1 em,
       .h2 em,
       .h3 em {
-        
         color: var(--c-accent);
       }
       .lead em {
-        
         color: var(--c-accent);
         font-family: var(--f-heading);
       }
@@ -580,7 +578,6 @@
         letter-spacing: -0.01em;
         max-width: 78%;
         margin-bottom: var(--gap-lg);
-        
       }
       .quote-attr {
         display: flex;
@@ -694,7 +691,6 @@
         border-bottom: 1px solid var(--c-border);
       }
       .editorial-hl em {
-        
         color: var(--c-accent);
       }
       .light .editorial-hl {
@@ -763,7 +759,6 @@
         line-height: 1.52;
       }
       .log-dd em {
-        
         color: var(--c-accent);
         font-family: var(--f-heading);
       }
@@ -797,7 +792,7 @@
       }
       .stat-4-val em {
         font-family: var(--f-display);
-        
+
         color: var(--c-accent);
         font-weight: 600;
       }
@@ -841,7 +836,6 @@
         max-width: 88%;
       }
       .dense-hl em {
-        
         color: var(--c-accent);
       }
       .light .dense-hl {
@@ -881,7 +875,6 @@
         margin-bottom: 0;
       }
       .dense-col p em {
-        
         color: var(--c-accent);
         font-family: var(--f-heading);
       }
@@ -1092,7 +1085,6 @@
         line-height: 1;
         color: var(--c-accent);
         letter-spacing: -0.02em;
-        
       }
       .flow-title {
         font-family: var(--f-heading);
@@ -1329,7 +1321,6 @@
         color: var(--c-fg-light-2);
       }
       .vt-body em {
-        
         color: var(--c-accent);
         font-family: var(--f-heading);
       }
@@ -1421,7 +1412,8 @@
            itself, it cannot wait for a hover that may never happen. */
         border-bottom: 1px solid var(--c-accent);
         padding-bottom: 1px;
-        transition: color 0.2s var(--ease-enter),
+        transition:
+          color 0.2s var(--ease-enter),
           border-color 0.2s var(--ease-enter);
       }
       a.mono-link:hover,
@@ -1451,8 +1443,13 @@
         pointer-events: auto;
       }
       @media (prefers-reduced-motion: reduce) {
-        #deck { transition: none !important; }
-        [data-anim] { transition: none !important; animation: none !important; }
+        #deck {
+          transition: none !important;
+        }
+        [data-anim] {
+          transition: none !important;
+          animation: none !important;
+        }
       }
     </style>
   </head>
@@ -1605,7 +1602,11 @@
             class="editorial-analysis"
             data-anim="fade-in"
             data-delay="3"
-            style="display: grid; grid-template-columns: 1fr 1.18fr; gap: calc(var(--pad-x) * 0.42)"
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1.18fr;
+              gap: calc(var(--pad-x) * 0.42);
+            "
           >
             <div>
               <em class="accent" style="font-family: var(--f-heading)"
@@ -1618,11 +1619,21 @@
               right-to-left reports.
             </div>
             <div>
-              <p class="fa" style="font-size: 1.95vw; line-height: 1.9; color: var(--c-accent); margin-bottom: 0.8vh">
-                وقتی منبع مالی رسانه روشن نباشد، چطور می‌توان به روایتش اعتماد کرد؟
+              <p
+                class="fa"
+                style="
+                  font-size: 1.95vw;
+                  line-height: 1.9;
+                  color: var(--c-accent);
+                  margin-bottom: 0.8vh;
+                "
+              >
+                وقتی منبع مالی رسانه روشن نباشد، چطور می‌توان به روایتش اعتماد
+                کرد؟
               </p>
               “When a media outlet's funding isn't transparent, how can its
-              narrative be trusted?” A harvested voice from the Prelude analysis.
+              narrative be trusted?” A harvested voice from the Prelude
+              analysis.
             </div>
           </div>
         </div>
@@ -1768,7 +1779,8 @@
                 Opinion groups and cross-group agreement do not depend on a
                 representative sample the way a headcount does. We are not
                 estimating what share of your readers believe something. We are
-                finding <em class="accent" style="font-family: var(--f-heading)"
+                finding
+                <em class="accent" style="font-family: var(--f-heading)"
                   >which distinct positions exist</em
                 >, and which of them people across those positions will endorse.
               </p>
@@ -1821,11 +1833,20 @@
             </p>
           </div>
 
-          <ul class="bullet-list" data-anim="fade-up" data-delay="2" style="font-size: var(--sz-body)">
+          <ul
+            class="bullet-list"
+            data-anim="fade-up"
+            data-delay="2"
+            style="font-size: var(--sz-body)"
+          >
             <li>
               <span
                 >az-democracy: 30 themes, 226 opinions, explorable and
-                bilingual.<br /><a class="mono-link" href="https://az-democracy-report.pages.dev/" target="_blank" rel="noopener"
+                bilingual.<br /><a
+                  class="mono-link"
+                  href="https://az-democracy-report.pages.dev/"
+                  target="_blank"
+                  rel="noopener"
                   >az-democracy-report.pages.dev</a
                 ></span
               >
@@ -1833,7 +1854,11 @@
             <li>
               <span
                 >Media propaganda: a live bilingual analysis of 28,619 harvested
-                statements.<br /><a class="mono-link" href="https://media-propaganda-report.pages.dev/" target="_blank" rel="noopener"
+                statements.<br /><a
+                  class="mono-link"
+                  href="https://media-propaganda-report.pages.dev/"
+                  target="_blank"
+                  rel="noopener"
                   >media-propaganda-report.pages.dev</a
                 ></span
               >
@@ -1899,8 +1924,8 @@
         </div>
 
         <h2 class="vt-hl" data-anim="fade-up" data-delay="1">
-          <em class="accent">Your cost:</em> three emails, one landing-page link,
-          about four hours of one editor's time. We bring everything else.
+          <em class="accent">Your cost:</em> three emails, one landing-page
+          link, about four hours of one editor's time. We bring everything else.
         </h2>
 
         <div class="vtimeline" data-anim="fade-up" data-delay="2">
@@ -1950,9 +1975,9 @@
 
         <div class="slide-foot">
           <span class="label muted"
-            >Scope, segments, timeline and which scenario leads are all
-            flexible · Embedding inside zeteo.com is not built yet and can be
-            built during the pilot</span
+            >Scope, segments, timeline and which scenario leads are all flexible
+            · Embedding inside zeteo.com is not built yet and can be built
+            during the pilot</span
           >
           <span class="label muted">07 / 08</span>
         </div>
@@ -2015,10 +2040,17 @@
         "use strict";
 
         /* ── State ─────────────────────────────────────────────────────────── */
-        const deck = document.getElementById("deck");
+        const deck = /** @type {HTMLElement} */ (
+          document.getElementById("deck")
+        );
+        /** @type {HTMLElement[]} */
         const slides = Array.from(document.querySelectorAll(".slide"));
-        const dotsEl = document.getElementById("nav-dots");
-        const counter = document.getElementById("slide-counter");
+        const dotsEl = /** @type {HTMLElement} */ (
+          document.getElementById("nav-dots")
+        );
+        const counter = /** @type {HTMLElement} */ (
+          document.getElementById("slide-counter")
+        );
         const total = slides.length;
         let current = 0;
         let animating = false;
@@ -2044,6 +2076,7 @@
         }
 
         /* ── goTo: the single source of truth for navigation ───────────────── */
+        /** @param {number} index @param {boolean} [instant] */
         function goTo(index, instant) {
           // Clamp to valid range
           index = Math.max(0, Math.min(total - 1, index));
@@ -2057,7 +2090,7 @@
           prev.classList.remove("is-active");
           // Force a reflow so removing then re-adding is-active (on same slide)
           // actually re-triggers the keyframe animations
-          void prev.offsetWidth; // eslint-disable-line no-void
+          void prev.offsetWidth;
 
           // Translate the deck
           if (instant) {
@@ -2135,7 +2168,9 @@
         );
 
         /* ── Touch swipe navigation ───────────────────────────────────────── */
+        /** @type {number | null} */
         let touchStartX = null;
+        /** @type {number | null} */
         let touchStartY = null;
 
         document.addEventListener(
@@ -2150,7 +2185,7 @@
         document.addEventListener(
           "touchend",
           function (e) {
-            if (touchStartX === null) return;
+            if (touchStartX === null || touchStartY === null) return;
             const dx = touchStartX - e.changedTouches[0].clientX;
             const dy = touchStartY - e.changedTouches[0].clientY;
             // Only respond if horizontal swipe is dominant
